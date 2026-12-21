@@ -1,6 +1,7 @@
 fastapi
 uvicorn
 python-multipart
+httpx
 firebase-admin
 
 torch==2.5.1
@@ -18,3 +19,5 @@ soundfile
 onnxruntime
 transformers
 tokenizers
+
+matplotlib

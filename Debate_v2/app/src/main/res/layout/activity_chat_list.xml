@@ -10,7 +10,7 @@
         android:id="@+id/headerLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#7C3AED"
+        android:background="@color/iris"
         android:padding="16dp">
 
         <ImageView
@@ -23,13 +23,13 @@
             android:src="@drawable/ic_back_arrow"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Back" />
+            android:contentDescription="@string/back" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Chats"
+            android:text="@string/chats"
             android:textSize="20sp"
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
@@ -51,9 +51,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:text="No chats yet"
+        android:text="@string/no_chats_yet"
         android:textSize="16sp"
-        android:textColor="#626C71"
+        android:textColor="@color/muted"
         android:visibility="gone" />
 
 </RelativeLayout>

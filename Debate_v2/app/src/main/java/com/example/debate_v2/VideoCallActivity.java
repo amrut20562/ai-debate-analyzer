@@ -133,13 +133,33 @@ public class VideoCallActivity extends AppCompatActivity {
             setupCallListener();
         }
 
-        initializeAndJoinChannel();
+        if (channelName == null || currentUser == null) {
+            finish();
+            return;
+        }
+        registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(),
+                grants -> {
+                    if (Boolean.TRUE.equals(grants.get(android.Manifest.permission.CAMERA))
+                            && Boolean.TRUE.equals(grants.get(android.Manifest.permission.RECORD_AUDIO))) {
+                        initializeAndJoinChannel();
+                    } else {
+                        Toast.makeText(this, R.string.camera_permission, Toast.LENGTH_LONG).show();
+                        endCall();
+                    }
+                }).launch(new String[]{android.Manifest.permission.CAMERA, android.Manifest.permission.RECORD_AUDIO});
     }
 
     private void initializeUI() {
         localVideoContainer = findViewById(R.id.localVideoContainer);
         remoteVideoContainer = findViewById(R.id.remoteVideoContainer);
         connectingText = findViewById(R.id.callStatus);
+        ((android.widget.TextView) findViewById(R.id.callerName)).setText(otherUserName);
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                endCall();
+            }
+        });
 
         // ✅ CardViews, not ImageViews!
         CardView muteCard = findViewById(R.id.toggleMicButton);
@@ -192,6 +212,7 @@ public class VideoCallActivity extends AppCompatActivity {
             AgoraTokenManager.getInstance(this).getValidToken(channelName, agoraUid, new AgoraTokenManager.TokenCallback() {
                 @Override
                 public void onSuccess(String token) {
+                    if (isFinishing() || isDestroyed()) return;
                     agoraToken = token;
 
                     try {
@@ -336,6 +357,7 @@ public class VideoCallActivity extends AppCompatActivity {
         AgoraTokenManager.getInstance(this).getValidToken(channelName, agoraUid, new AgoraTokenManager.TokenCallback() {
             @Override
             public void onSuccess(String token) {
+                    if (isFinishing() || isDestroyed()) return;
                 agoraToken = token;
                 mRtcEngine.renewToken(token);
                 Log.d(TAG, "✅ Token renewed successfully");
@@ -349,13 +371,19 @@ public class VideoCallActivity extends AppCompatActivity {
     }
 
     private void toggleMute() {
+        if (mRtcEngine == null) return;
         isMuted = !isMuted;
+        ((android.widget.ImageView) findViewById(R.id.micIcon)).setImageResource(
+                isMuted ? R.drawable.ic_mic_off : R.drawable.ic_mic_on);
         mRtcEngine.muteLocalAudioStream(isMuted);
         Toast.makeText(this, isMuted ? "Muted" : "Unmuted", Toast.LENGTH_SHORT).show();
     }
 
     private void toggleVideo() {
+        if (mRtcEngine == null) return;
         isVideoEnabled = !isVideoEnabled;
+        ((android.widget.ImageView) findViewById(R.id.cameraIcon)).setImageResource(
+                isVideoEnabled ? R.drawable.ic_camera_on : R.drawable.ic_camera_off);
 
         if (isVideoEnabled) {
             // Turn video ON
@@ -382,6 +410,7 @@ public class VideoCallActivity extends AppCompatActivity {
 
 
     private void switchCamera() {
+        if (mRtcEngine == null) return;
         mRtcEngine.switchCamera();
         Toast.makeText(this, "Camera switched", Toast.LENGTH_SHORT).show();
     }

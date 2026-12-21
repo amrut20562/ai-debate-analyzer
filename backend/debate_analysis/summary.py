@@ -1,4 +1,3 @@
-import json
 from collections import defaultdict
 from backend.debate_analysis.sentiment import analyze_sentiment
 
@@ -126,10 +125,10 @@ def generate_summary(winner_uid, scores, features, transcript, speaker_to_uid=No
     metadata = {
         "total_speakers": len(speakers),
         "total_segments": len(transcript),
-        #"debate_duration_seconds": transcript[-1].get("end", 0) if transcript else 0
-        "debate_duration_seconds": transcript[-1].get("timestamp_seconds", {}).get("end", 0)
-
-        
+        "debate_duration_seconds": max(
+            (seg.get("end", seg.get("timestamp_seconds", {}).get("end", 0))
+             for seg in transcript), default=0
+        )
     }
 
     summary = {
@@ -153,4 +152,4 @@ def generate_summary(winner_uid, scores, features, transcript, speaker_to_uid=No
             "speaker_analysis": ai_result.get("speakers", {})
         }
 
-        return summary
+    return summary

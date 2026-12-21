@@ -19,7 +19,7 @@ public class CallLobbyActivity extends AppCompatActivity {
     private static final int REQ_AUDIO = 1001;
     private String ideaId;
     private static final String TAG = "CallLobbyActivity";
-    boolean isInitiator;
+
 
 
 
@@ -32,14 +32,15 @@ public class CallLobbyActivity extends AppCompatActivity {
         setContentView(R.layout.activity_call_lobby);
 
         ideaId = getIntent().getStringExtra("IDEA_ID");
-        isInitiator = getIntent().getBooleanExtra("IS_INITIATOR", false);
+
 
 
         TextView txt = findViewById(R.id.tvJoinPrompt);
         Button btnJoin = findViewById(R.id.btnJoinCall);
         Button btnCancel = findViewById(R.id.btnCancelCall);
 
-        txt.setText("Join group call for idea:\n" + ideaId);
+        String title = getIntent().getStringExtra("TITLE");
+        if (title != null && !title.isEmpty()) txt.setText(title);
 
         btnJoin.setOnClickListener(v -> {
             if (hasAudioPermission()) {
@@ -67,17 +68,38 @@ public class CallLobbyActivity extends AppCompatActivity {
     }
 
     private void startCall() {
-        String channelName = "idea_" + ideaId;
-
-        Log.d("CALL_DEBUG", "Launching call with channel: " + channelName);
-
-        Intent intent = new Intent(this, AgoraAudioCallActivity.class);
-        intent.putExtra("CHANNEL_NAME", channelName);
-
-        intent.putExtra("IS_INITIATOR", isInitiator);
-        intent.putExtra("IDEA_ID", ideaId);
-        startActivity(intent);
-
+        String user = com.google.firebase.auth.FirebaseAuth.getInstance().getUid();
+        if (user == null || ideaId == null) {
+            finish();
+            return;
+        }
+        Button join = findViewById(R.id.btnJoinCall);
+        join.setEnabled(false);
+        var db = com.google.firebase.firestore.FirebaseFirestore.getInstance();
+        var call = db.collection("ideas").document(ideaId).collection("groupCall").document("active");
+        String channel = "idea_" + ideaId;
+        db.runTransaction(transaction -> {
+            var current = transaction.get(call);
+            if (current.exists() && !Boolean.FALSE.equals(current.getBoolean("isActive"))) {
+                return user.equals(current.getString("initiatorUid"));
+            }
+            java.util.Map<String, Object> data = new java.util.HashMap<>();
+            data.put("channelName", channel);
+            data.put("initiatorUid", user);
+            data.put("isActive", true);
+            data.put("startedAt", System.currentTimeMillis());
+            transaction.set(call, data);
+            return true;
+        }).addOnSuccessListener(initiator -> {
+            if (isFinishing() || isDestroyed()) return;
+            startActivity(new Intent(this, AgoraAudioCallActivity.class)
+                    .putExtra("CHANNEL_NAME", channel).putExtra("IS_INITIATOR", initiator)
+                    .putExtra("IDEA_ID", ideaId));
+            finish();
+        }).addOnFailureListener(e -> {
+            join.setEnabled(true);
+            Toast.makeText(this, R.string.network_failed, Toast.LENGTH_SHORT).show();
+        });
     }
 
     @Override
@@ -93,7 +115,7 @@ public class CallLobbyActivity extends AppCompatActivity {
                 grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             startCall();
         } else {
-            Toast.makeText(this, "Microphone permission required", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.call_permission, Toast.LENGTH_SHORT).show();
         }
     }
 }

@@ -60,8 +60,8 @@ public class PaymentActivity extends AppCompatActivity {
 
         // Set summary data
         summaryTitle.setText(title);
-        summaryBudget.setText("₹" + String.format("%.2f", budget));
-        paymentAmount.setText("₹" + String.format("%.2f", POSTING_FEE));
+        summaryBudget.setText("₹" + String.format(java.util.Locale.getDefault(), "%.2f", budget));
+        paymentAmount.setText("₹" + String.format(java.util.Locale.getDefault(), "%.2f", POSTING_FEE));
 
         // Back button
         backButton.setOnClickListener(v -> finish());
@@ -81,24 +81,14 @@ public class PaymentActivity extends AppCompatActivity {
             paymentMethod = "Net Banking";
         }
 
-        // Here you would integrate with a payment gateway like Razorpay, Paytm, etc.
-        // For now, we'll simulate a successful payment
-        simulatePaymentSuccess(paymentMethod);
-    }
-
-    private void simulatePaymentSuccess(String paymentMethod) {
-        Toast.makeText(this, "Processing payment...", Toast.LENGTH_SHORT).show();
-
-        // Simulate payment delay
-        new android.os.Handler().postDelayed(() -> {
-            // Payment successful - save idea to Firestore
-            saveIdeaToFirestore(paymentMethod);
-        }, 2000);
+        payButton.setEnabled(false);
+        saveIdeaToFirestore(paymentMethod);
     }
 
     private void saveIdeaToFirestore(String paymentMethod) {
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser == null) {
+            payButton.setEnabled(true);
             Toast.makeText(this, "User not authenticated", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -112,8 +102,10 @@ public class PaymentActivity extends AppCompatActivity {
         ideaData.put("description", description);
         ideaData.put("budget", budget);
         ideaData.put("category", category);
-        ideaData.put("latitude", latitude);
-        ideaData.put("longitude", longitude);
+        if (getIntent().hasExtra("latitude") && getIntent().hasExtra("longitude")) {
+            ideaData.put("latitude", latitude);
+            ideaData.put("longitude", longitude);
+        }
         ideaData.put("createdAt", System.currentTimeMillis());
         ideaData.put("joinedCount", 0);
         ideaData.put("onlineCount", 0);
@@ -134,6 +126,7 @@ public class PaymentActivity extends AppCompatActivity {
                     finish();
                 })
                 .addOnFailureListener(e -> {
+                    payButton.setEnabled(true);
                     Toast.makeText(this, "Failed to post idea: " + e.getMessage(),
                             Toast.LENGTH_LONG).show();
                 });

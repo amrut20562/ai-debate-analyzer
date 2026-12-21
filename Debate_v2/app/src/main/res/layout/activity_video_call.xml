@@ -35,14 +35,14 @@
         android:layout_alignParentTop="true"
         android:orientation="vertical"
         android:padding="16dp"
-        android:background="@drawable/ic_checkmark">
+        android:background="#660C1131">
         <!--android:background="@drawable/gradient_overlay">-->
 
         <TextView
             android:id="@+id/callerName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="User Name"
+
             android:textSize="20sp"
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
@@ -51,7 +51,7 @@
             android:id="@+id/callStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Connecting..."
+            android:text="@string/connecting"
             android:textSize="14sp"
             android:textColor="#E0E0E0"
             android:layout_marginTop="4dp" />
@@ -65,8 +65,8 @@
         android:layout_alignParentBottom="true"
         android:orientation="horizontal"
         android:gravity="center"
-        android:padding="24dp"
-        android:background="@drawable/ic_add">
+        android:padding="12dp"
+        android:background="#99192041">
         <!--android:background="@drawable/gradient_overlay_bottom">-->
 
         <!-- Toggle Mic -->
@@ -74,15 +74,15 @@
             android:id="@+id/toggleMicButton"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:layout_margin="8dp"
-            app:cardCornerRadius="28dp"
+            android:layout_margin="6dp"
+            app:cardCornerRadius="15dp"
             app:cardBackgroundColor="#555555"
             app:cardElevation="4dp"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground">
 
-            <ImageView
+            <ImageView android:contentDescription="@string/toggle_mic"
                 android:id="@+id/micIcon"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
@@ -97,15 +97,15 @@
             android:id="@+id/toggleCameraButton"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:layout_margin="8dp"
-            app:cardCornerRadius="28dp"
+            android:layout_margin="6dp"
+            app:cardCornerRadius="15dp"
             app:cardBackgroundColor="#555555"
             app:cardElevation="4dp"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground">
 
-            <ImageView
+            <ImageView android:contentDescription="@string/toggle_camera"
                 android:id="@+id/cameraIcon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -120,7 +120,7 @@
             android:id="@+id/endCallButton"
             android:layout_width="64dp"
             android:layout_height="64dp"
-            android:layout_margin="8dp"
+            android:layout_margin="6dp"
             app:cardCornerRadius="32dp"
             app:cardBackgroundColor="#FF3B30"
             app:cardElevation="4dp"
@@ -128,7 +128,7 @@
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground">
 
-            <ImageView
+            <ImageView android:contentDescription="@string/end"
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:layout_gravity="center"
@@ -142,42 +142,19 @@
             android:id="@+id/switchCameraButton"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:layout_margin="8dp"
-            app:cardCornerRadius="28dp"
+            android:layout_margin="6dp"
+            app:cardCornerRadius="15dp"
             app:cardBackgroundColor="#555555"
             app:cardElevation="4dp"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground">
 
-            <ImageView
+            <ImageView android:contentDescription="@string/switch_camera"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_switch_camera"
-                app:tint="#FFFFFF" />
-
-        </androidx.cardview.widget.CardView>
-
-        <!-- Record Button -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/recordButton"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:layout_margin="8dp"
-            app:cardCornerRadius="28dp"
-            app:cardBackgroundColor="#555555"
-            app:cardElevation="4dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?android:attr/selectableItemBackground">
-
-            <ImageView
-                android:id="@+id/recordIcon"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_start_recording"
                 app:tint="#FFFFFF" />
 
         </androidx.cardview.widget.CardView>

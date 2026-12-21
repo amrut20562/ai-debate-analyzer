@@ -51,7 +51,7 @@
                 android:id="@+id/userName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="User Name"
+
                 android:textSize="16sp"
                 android:textColor="#111111"
                 android:textStyle="bold" />
@@ -60,7 +60,7 @@
                 android:id="@+id/lastMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Last message preview..."
+
                 android:textSize="14sp"
                 android:textColor="#6E6E6E"
                 android:maxLines="1"
@@ -73,9 +73,9 @@
             android:id="@+id/timestamp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="2h"
+
             android:textSize="11sp"
-            android:textColor="#7C3AED"
+            android:textColor="@color/iris"
             android:background="@drawable/time_badge_bg"
             android:paddingHorizontal="8dp"
             android:paddingVertical="4dp"

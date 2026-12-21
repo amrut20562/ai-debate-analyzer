@@ -25,9 +25,9 @@
                 android:id="@+id/messageText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Message text"
+
                 android:textSize="14sp"
-                android:textColor="#1F2121"
+                android:textColor="@color/ink"
                 android:maxWidth="250dp" />
 
 
@@ -36,9 +36,9 @@
                 android:id="@+id/messageTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="10:30 AM"
-                android:textSize="10sp"
-                android:textColor="#626C71"
+
+                android:textSize="12sp"
+                android:textColor="@color/muted"
                 android:layout_marginTop="4dp" />
 
         </LinearLayout>

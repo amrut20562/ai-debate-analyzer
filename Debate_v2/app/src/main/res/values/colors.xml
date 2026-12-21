@@ -1,7 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="clay_bg">#E3EDF7</color>
-
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="ink">#192041</color>
+    <color name="muted">#5E6680</color>
+    <color name="iris">#5241CF</color>
+    <color name="mist">#EEECFF</color>
+    <color name="mint">#78E6CA</color>
+    <color name="rule">#D9DDEA</color>
+    <color name="clay_bg">#F6F7FC</color>
 </resources>

@@ -1,7 +1,8 @@
+import logging
 import os
 import json
 import torch
-from pydub import AudioSegment
+from backend.audio_processing.audio import SAMPLE_RATE, load_audio
 from pyannote.audio import Pipeline
 
 
@@ -32,8 +33,8 @@ def _get_pipeline():
             "https://huggingface.co/pyannote/speaker-diarization-3.1"
         )
 
-    print("🔄 Loading pyannote speaker-diarization-3.1 ...")
-    print("   (Note: First run will download ~1.5GB of models. This may take several minutes.)")
+    logging.info("Loading pyannote speaker-diarization-3.1 ...")
+    logging.info("   (Note: First run will download ~1.5GB of models. This may take several minutes.)")
 
     _pipeline = Pipeline.from_pretrained(
         "pyannote/speaker-diarization-3.1",
@@ -45,41 +46,16 @@ def _get_pipeline():
     _pipeline = _pipeline.to(device)
 
     device_name = "GPU (CUDA)" if torch.cuda.is_available() else "CPU"
-    print(f"✅ Diarization pipeline loaded on {device_name}")
+    logging.info(f"Diarization pipeline loaded on {device_name}")
 
     return _pipeline
 
 
 # -------------------------------------------------
-# AUDIO PREPROCESSING
-# -------------------------------------------------
-
-def _preprocess_audio(audio_path: str) -> str:
-    """
-    Convert audio to 16kHz mono WAV (required by pyannote).
-    Returns path to the preprocessed file.
-    """
-    audio = AudioSegment.from_file(audio_path)
-    audio = audio.set_frame_rate(16000)
-    audio = audio.set_channels(1)
-    audio = audio.normalize()
-
-    # Save preprocessed audio alongside the original
-    base, ext = os.path.splitext(audio_path)
-    preprocessed_path = f"{base}_16k_mono.wav"
-    audio.export(preprocessed_path, format="wav")
-
-    return preprocessed_path
-
-
-# -------------------------------------------------
-# MAIN DIARIZATION FUNCTION
-# -------------------------------------------------
-
 def run_diarization(
     audio_path: str,
     output_path: str,
-    num_speakers: int = None
+    num_speakers: int = None, *, samples=None
 ):
     """
     Run real speaker diarization using pyannote/speaker-diarization-3.1.
@@ -97,24 +73,24 @@ def run_diarization(
     if not os.path.exists(audio_path):
         raise FileNotFoundError(f"Audio file not found: {audio_path}")
 
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
 
-    # Preprocess audio to 16kHz mono
-    print("🔧 Preprocessing audio for diarization ...")
-    preprocessed_path = _preprocess_audio(audio_path)
+    if samples is None:
+        samples = load_audio(audio_path)
+    waveform = torch.from_numpy(samples).unsqueeze(0)
 
     # Run pyannote diarization
     pipeline = _get_pipeline()
 
-    print("🎙️ Running speaker diarization ...")
+    logging.info("Running speaker diarization ...")
 
     # Build pipeline params
     params = {}
     if num_speakers is not None and num_speakers >= 2:
         params["num_speakers"] = num_speakers
-        print(f"   Speaker hint: expecting {num_speakers} speakers")
+        logging.info(f"   Speaker hint: expecting {num_speakers} speakers")
 
-    diarization = pipeline(preprocessed_path, **params)
+    diarization = pipeline({"waveform": waveform, "sample_rate": SAMPLE_RATE}, **params)
 
     # Convert pyannote output to our JSON format
     results = []
@@ -140,12 +116,6 @@ def run_diarization(
         else:
             merged.append(dict(seg))
 
-    # Clean up preprocessed file
-    try:
-        os.remove(preprocessed_path)
-    except OSError:
-        pass
-
     # Save output
     with open(output_path, "w") as f:
         json.dump(merged, f, indent=2)
@@ -153,9 +123,9 @@ def run_diarization(
     speaker_ids = set(seg["speaker"] for seg in merged)
     total_duration = sum(seg["end"] - seg["start"] for seg in merged)
 
-    print(f"✅ Diarization complete:")
-    print(f"   Speakers detected: {len(speaker_ids)} → {sorted(speaker_ids)}")
-    print(f"   Total segments: {len(merged)}")
-    print(f"   Total speech: {round(total_duration, 1)}s")
+    logging.info("Diarization complete")
+    logging.info(f"   Speakers detected: {len(speaker_ids)} -> {sorted(speaker_ids)}")
+    logging.info(f"   Total segments: {len(merged)}")
+    logging.info(f"   Total speech: {round(total_duration, 1)}s")
 
     return merged

@@ -1,7 +1,7 @@
+import logging
 import json
 import os
-import tempfile
-from pydub import AudioSegment
+from backend.audio_processing.audio import SAMPLE_RATE, load_audio
 
 
 # -------------------------------------------------
@@ -22,8 +22,8 @@ def _get_model():
 
     from faster_whisper import WhisperModel
 
-    print("🔄 Loading Whisper medium model (CPU int8) ...")
-    print("   (Note: First run will download the ~1.5GB Whisper model.)")
+    logging.info("Loading Whisper medium model (CPU int8) ...")
+    logging.info("   (Note: First run will download the ~1.5GB Whisper model.)")
 
     _model = WhisperModel(
         "medium",
@@ -31,40 +31,16 @@ def _get_model():
         compute_type="int8"
     )
 
-    print("✅ Whisper model loaded")
+    logging.info("Whisper model loaded")
 
     return _model
 
 
 # -------------------------------------------------
-# AUDIO PREPROCESSING
-# -------------------------------------------------
-
-def _preprocess_audio(audio_path: str) -> str:
-    """
-    Normalize audio to 16kHz mono WAV for Whisper.
-    Returns path to the preprocessed file.
-    """
-    audio = AudioSegment.from_file(audio_path)
-    audio = audio.set_frame_rate(16000)
-    audio = audio.set_channels(1)
-    audio = audio.normalize()
-
-    base, ext = os.path.splitext(audio_path)
-    preprocessed_path = f"{base}_normalized.wav"
-    audio.export(preprocessed_path, format="wav")
-
-    return preprocessed_path
-
-
-# -------------------------------------------------
-# MAIN TRANSCRIPTION FUNCTION
-# -------------------------------------------------
-
 def transcribe_with_diarization(
     audio_path: str,
     diarization_path: str,
-    output_path: str
+    output_path: str, *, samples=None
 ):
     """
     Transcribe audio using diarization segments.
@@ -89,65 +65,40 @@ def transcribe_with_diarization(
             f"Diarization file not found: {diarization_path}"
         )
 
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
 
     # Load diarization segments
     with open(diarization_path, "r") as f:
         diarization = json.load(f)
 
     if not diarization:
-        print("⚠️ No diarization segments found, returning empty transcript")
+        logging.info("No diarization segments found, returning empty transcript")
         with open(output_path, "w") as f:
             json.dump([], f)
         return []
 
-    # Normalize audio
-    print("🔧 Preprocessing audio for transcription ...")
-    preprocessed_path = _preprocess_audio(audio_path)
-    audio = AudioSegment.from_file(preprocessed_path)
-
+    if samples is None:
+        samples = load_audio(audio_path)
     model = _get_model()
 
-    print(f"🎤 Transcribing {len(diarization)} diarization segments ...")
+    logging.info(f"Transcribing {len(diarization)} diarization segments ...")
 
     raw_transcript = []
 
     for i, segment in enumerate(diarization):
-        start_ms = int(segment["start"] * 1000)
-        end_ms = int(segment["end"] * 1000)
-        duration_sec = (end_ms - start_ms) / 1000.0
-
-        # Skip very short segments (less than 0.5s — likely noise)
-        if duration_sec < 0.5:
+        start = max(0, round(segment["start"] * SAMPLE_RATE))
+        end = min(len(samples), round(segment["end"] * SAMPLE_RATE))
+        if end - start < SAMPLE_RATE // 2:
             continue
 
-        # Extract audio chunk
-        chunk = audio[start_ms:end_ms]
-
-        # Use thread-safe temp file
-        with tempfile.NamedTemporaryFile(
-            suffix=".wav", delete=False
-        ) as tmp:
-            tmp_path = tmp.name
-            chunk.export(tmp_path, format="wav")
-
-        try:
-            # Transcribe the chunk
-            segments, _ = model.transcribe(
-                tmp_path,
-                language="en",
-                beam_size=5,
-                vad_filter=True,
-                vad_parameters=dict(min_silence_duration_ms=500)
-            )
-
-            text = " ".join(seg.text for seg in segments).strip()
-        finally:
-            # Always clean up temp file
-            try:
-                os.remove(tmp_path)
-            except OSError:
-                pass
+        segments, _ = model.transcribe(
+            samples[start:end],
+            language="en",
+            beam_size=5,
+            vad_filter=True,
+            vad_parameters=dict(min_silence_duration_ms=500)
+        )
+        text = " ".join(seg.text for seg in segments).strip()
 
         # Skip empty transcriptions (no speech detected)
         if not text:
@@ -162,7 +113,7 @@ def transcribe_with_diarization(
 
         # Progress logging every 5 segments
         if (i + 1) % 5 == 0 or (i + 1) == len(diarization):
-            print(f"   Transcribed {i + 1}/{len(diarization)} segments")
+            logging.info(f"   Transcribed {i + 1}/{len(diarization)} segments")
 
     # -------------------------------------------------
     # MERGE CONSECUTIVE SAME-SPEAKER SEGMENTS
@@ -181,12 +132,6 @@ def transcribe_with_diarization(
         else:
             merged_transcript.append(dict(seg))
 
-    # Clean up preprocessed audio
-    try:
-        os.remove(preprocessed_path)
-    except OSError:
-        pass
-
     # Save output
     with open(output_path, "w") as f:
         json.dump(merged_transcript, f, indent=2)
@@ -196,9 +141,9 @@ def transcribe_with_diarization(
     )
     speakers = set(seg["speaker"] for seg in merged_transcript)
 
-    print(f"✅ Transcription complete:")
-    print(f"   Segments: {len(merged_transcript)}")
-    print(f"   Total words: {total_words}")
-    print(f"   Speakers: {sorted(speakers)}")
+    logging.info("Transcription complete")
+    logging.info(f"   Segments: {len(merged_transcript)}")
+    logging.info(f"   Total words: {total_words}")
+    logging.info(f"   Speakers: {sorted(speakers)}")
 
     return merged_transcript

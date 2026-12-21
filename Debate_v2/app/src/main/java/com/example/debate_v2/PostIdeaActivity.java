@@ -5,8 +5,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.MotionEvent;
-import android.view.animation.AnimationUtils;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -59,12 +57,6 @@ public class PostIdeaActivity extends AppCompatActivity implements OnMapReadyCal
         selectedLocationText = findViewById(R.id.selectedLocationText);
         proceedToPaymentButton = findViewById(R.id.proceedToPaymentButton);
         backButton = findViewById(R.id.backButton);
-        ownerNameInput.post(() ->
-                ownerNameInput.startAnimation(
-                        AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)
-                )
-        );
-
         // Setup category spinner
         String[] categories = {"Technology", "Business", "Education", "Healthcare", "Entertainment", "Other"};
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, categories);
@@ -74,26 +66,19 @@ public class PostIdeaActivity extends AppCompatActivity implements OnMapReadyCal
         // Load user name
         loadUserName();
 
-        // Setup map
-        SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
-                .findFragmentById(R.id.mapFragment);
-        if (mapFragment != null) {
-            mapFragment.getMapAsync(this);
-        }
-
-        // Back button
-        backButton.setOnClickListener(v -> finish());
-
-        // Proceed to payment button
-        proceedToPaymentButton.setOnTouchListener((v, event) -> {
-            if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(100).start();
-            } else if (event.getAction() == MotionEvent.ACTION_UP ||
-                    event.getAction() == MotionEvent.ACTION_CANCEL) {
-                v.animate().scaleX(1f).scaleY(1f).setDuration(100).start();
+        if (BuildConfig.MAPS_CONFIGURED) {
+            SupportMapFragment fragment = (SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.mapFragment);
+            if (fragment == null) {
+                fragment = SupportMapFragment.newInstance();
+                getSupportFragmentManager().beginTransaction().replace(R.id.mapFragment, fragment).commitNow();
             }
-            return false;
-        });
+            fragment.getMapAsync(this);
+        } else {
+            findViewById(R.id.mapLabel).setVisibility(android.view.View.GONE);
+            findViewById(R.id.mapCard).setVisibility(android.view.View.GONE);
+            selectedLocationText.setText(R.string.online_only);
+        }
+        backButton.setOnClickListener(v -> finish());
         proceedToPaymentButton.setOnClickListener(v -> validateAndProceed());
     }
 
@@ -133,7 +118,7 @@ public class PostIdeaActivity extends AppCompatActivity implements OnMapReadyCal
             }
         } else {
             ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION},
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
                     101);
         }
 
@@ -142,7 +127,7 @@ public class PostIdeaActivity extends AppCompatActivity implements OnMapReadyCal
             mMap.clear();
             mMap.addMarker(new MarkerOptions().position(latLng).title("Selected Location"));
             selectedLocation = latLng;
-            selectedLocationText.setText(String.format("Selected: %.6f, %.6f",
+            selectedLocationText.setText(String.format(java.util.Locale.getDefault(), "Selected: %.6f, %.6f",
                     latLng.latitude, latLng.longitude));
         });
     }
@@ -194,7 +179,7 @@ public class PostIdeaActivity extends AppCompatActivity implements OnMapReadyCal
             return;
         }
 
-        if (selectedLocation == null) {
+        if (BuildConfig.MAPS_CONFIGURED && selectedLocation == null) {
             Toast.makeText(this, "Please select a location on the map", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -213,8 +198,10 @@ public class PostIdeaActivity extends AppCompatActivity implements OnMapReadyCal
         intent.putExtra("description", description);
         intent.putExtra("budget", budget);
         intent.putExtra("category", category);
-        intent.putExtra("latitude", selectedLocation.latitude);
-        intent.putExtra("longitude", selectedLocation.longitude);
+        if (selectedLocation != null) {
+            intent.putExtra("latitude", selectedLocation.latitude);
+            intent.putExtra("longitude", selectedLocation.longitude);
+        }
         startActivity(intent);
     }
 }

@@ -38,8 +38,10 @@ public class CallHistoryAdapter
     public void onBindViewHolder(@NonNull VH h, int position) {
         CallHistoryItem item = items.get(position);
 
-        h.txtTitle.setText("Group Call");
-        h.txtWinner.setText("Winner: " + item.winnerFirebaseUid);
+        h.txtTitle.setText(item.createdAt > 0
+                ? java.text.DateFormat.getDateTimeInstance().format(new java.util.Date(item.createdAt))
+                : h.itemView.getContext().getString(R.string.join_call));
+        h.txtWinner.setText(item.winnerFirebaseUid == null ? R.string.no_verdict : R.string.results);
 
         h.itemView.setOnClickListener(v ->
                 listener.onCallClicked(item));

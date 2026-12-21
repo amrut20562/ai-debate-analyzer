@@ -10,7 +10,7 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#7C3AED"
+        android:background="@color/iris"
         android:padding="16dp">
 
         <ImageView
@@ -23,13 +23,13 @@
             android:src="@drawable/ic_back_arrow"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Back" />
+            android:contentDescription="@string/back" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Payment"
+            android:text="@string/payment_demo"
             android:textSize="20sp"
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
@@ -64,10 +64,10 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Order Summary"
+                        android:text="@string/order_summary"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="#1F2121"
+                        android:textColor="@color/ink"
                         android:layout_marginBottom="16dp" />
 
                     <LinearLayout
@@ -80,18 +80,18 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Idea Title:"
+                            android:text="@string/idea_title"
                             android:textSize="14sp"
-                            android:textColor="#626C71" />
+                            android:textColor="@color/muted" />
 
                         <TextView
                             android:id="@+id/summaryTitle"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Title"
+
                             android:textSize="14sp"
-                            android:textColor="#1F2121"
+                            android:textColor="@color/ink"
                             android:textStyle="bold"
                             android:gravity="end" />
 
@@ -107,18 +107,18 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Budget:"
+                            android:text="@string/budget"
                             android:textSize="14sp"
-                            android:textColor="#626C71" />
+                            android:textColor="@color/muted" />
 
                         <TextView
                             android:id="@+id/summaryBudget"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="₹0"
+
                             android:textSize="14sp"
-                            android:textColor="#1F2121"
+                            android:textColor="@color/ink"
                             android:textStyle="bold"
                             android:gravity="end" />
 
@@ -127,7 +127,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#E5E5E5"
+                        android:background="@color/rule"
                         android:layout_marginVertical="12dp" />
 
                     <LinearLayout
@@ -139,9 +139,9 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Posting Fee:"
+                            android:text="@string/posting_fee"
                             android:textSize="16sp"
-                            android:textColor="#1F2121"
+                            android:textColor="@color/ink"
                             android:textStyle="bold" />
 
                         <TextView
@@ -149,9 +149,9 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="₹99"
+
                             android:textSize="16sp"
-                            android:textColor="#7C3AED"
+                            android:textColor="@color/iris"
                             android:textStyle="bold"
                             android:gravity="end" />
 
@@ -165,10 +165,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Payment Method"
+                android:text="@string/payment_method"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="#1F2121"
+                android:textColor="@color/ink"
                 android:layout_marginBottom="12dp" />
 
             <RadioGroup
@@ -181,7 +181,7 @@
                     android:id="@+id/upiOption"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="UPI"
+                    android:text="@string/upi"
                     android:textSize="14sp"
                     android:padding="12dp"
                     android:checked="true" />
@@ -190,7 +190,7 @@
                     android:id="@+id/cardOption"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Credit/Debit Card"
+                    android:text="@string/credit_debit_card"
                     android:textSize="14sp"
                     android:padding="12dp" />
 
@@ -198,7 +198,7 @@
                     android:id="@+id/netBankingOption"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Net Banking"
+                    android:text="@string/net_banking"
                     android:textSize="14sp"
                     android:padding="12dp" />
 
@@ -214,7 +214,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_margin="16dp"
-        app:cardCornerRadius="28dp"
+        app:cardCornerRadius="15dp"
         app:cardElevation="4dp"
         android:clickable="true"
         android:focusable="true"
@@ -223,12 +223,12 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:text="Pay ₹99"
+            android:text="@string/publish"
             android:textSize="16sp"
             android:textColor="#FFFFFF"
             android:textStyle="bold"
             android:gravity="center"
-            android:background="#7C3AED" />
+            android:background="@color/iris" />
 
     </androidx.cardview.widget.CardView>
 

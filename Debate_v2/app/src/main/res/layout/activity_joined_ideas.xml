@@ -10,7 +10,7 @@
         android:id="@+id/headerLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#7C3AED"
+        android:background="@color/iris"
         android:padding="16dp"
         android:layout_marginTop="16dp">
 
@@ -24,13 +24,13 @@
             android:src="@drawable/ic_back_arrow"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Back" />
+            android:contentDescription="@string/back" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Joined Ideas"
+            android:text="@string/my_ideas"
             android:textSize="20sp"
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
@@ -52,9 +52,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:text="You haven't joined any ideas yet"
+        android:text="@string/you_haven_t_joined_any_ideas_yet"
         android:textSize="16sp"
-        android:textColor="#626C71"
+        android:textColor="@color/muted"
         android:visibility="gone" />
 
 </RelativeLayout>

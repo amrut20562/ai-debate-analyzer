@@ -56,16 +56,16 @@
                 android:id="@+id/memberName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Member Name"
+
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="#1F2121" />
+                android:textColor="@color/ink" />
 
             <TextView
                 android:id="@+id/memberStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Online"
+                android:text="@string/online"
                 android:textSize="12sp"
                 android:textColor="#4CAF50" />
 
@@ -85,9 +85,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:text="Chat"
+                android:text="@string/chat"
                 android:textSize="14sp"
-                android:textColor="#7C3AED"
+                android:textColor="@color/iris"
                 android:textStyle="bold"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"

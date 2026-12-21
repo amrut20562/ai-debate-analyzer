@@ -54,7 +54,8 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
     private boolean isMuted = false;
     private boolean isSpeakerOn = true;
     private long callStartTime;
-    private boolean callListenerInitialized = false;
+    private final android.os.Handler timer = new android.os.Handler(android.os.Looper.getMainLooper());
+
 
 
 
@@ -69,7 +70,7 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
     private boolean recordingFinalized = false;
     private int mixedFrameCount = 0;
     private boolean hasJoinedAgora = false;
-    private boolean isCallEnding = false;
+    private volatile boolean isCallEnding = false;
 
 
 
@@ -123,7 +124,15 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
         Log.d(TAG, "isInitiator = " + isInitiator);
         Log.d(TAG, "Channel = " + channelName);
 
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (isInitiator) endCallForEveryone();
+                else leaveCall();
+            }
+        });
         initAgora();
+        if (isFinishing()) return;
         setupCallEndListener();
 
         Button btnEnd = findViewById(R.id.btnEndCall);
@@ -139,8 +148,7 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
     private void startCallTimer(TextView timerView) {
         callStartTime = System.currentTimeMillis();
 
-        new android.os.Handler(android.os.Looper.getMainLooper())
-                .postDelayed(new Runnable() {
+        timer.postDelayed(new Runnable() {
                     @Override
                     public void run() {
                         long elapsed =
@@ -150,10 +158,10 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
                         long sec = elapsed % 60;
 
                         timerView.setText(
-                                String.format("%02d:%02d", min, sec)
+                                String.format(java.util.Locale.getDefault(), "%02d:%02d", min, sec)
                         );
 
-                        timerView.postDelayed(this, 1000);
+                        timer.postDelayed(this, 1000);
                     }
                 }, 1000);
     }
@@ -182,7 +190,10 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
             engine.registerAudioFrameObserver(audioFrameObserver);
 
         } catch (Exception e) {
-            throw new RuntimeException("Agora init failed", e);
+            Log.e(TAG, "Agora init failed", e);
+            android.widget.Toast.makeText(this, "Couldn’t start the call.", android.widget.Toast.LENGTH_LONG).show();
+            finish();
+            return;
         }
 
         engine.setChannelProfile(Constants.CHANNEL_PROFILE_COMMUNICATION);
@@ -215,7 +226,19 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
     // Recording (Agora mixed audio)
     // =====================================================
 
-    private void startMixedAudioRecording() {
+    private byte[] frameBytes = new byte[0];
+
+    private synchronized void writeFrame(ByteBuffer buffer) throws IOException {
+        if (!isRecording || audioFos == null) return;
+        int length = buffer.remaining();
+        if (frameBytes.length < length) frameBytes = new byte[length];
+        buffer.duplicate().get(frameBytes, 0, length);
+        audioFos.write(frameBytes, 0, length);
+        totalPcmBytes += length;
+    }
+
+    private synchronized void startMixedAudioRecording() {
+        if (isCallEnding || recordingFinalized || isRecording) return;
         try {
             mixedAudioFile = new File(
                     getExternalFilesDir(null),
@@ -235,7 +258,7 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
         }
     }
 
-    private void stopMixedAudioRecording() {
+    private synchronized void stopMixedAudioRecording() {
         if (!isRecording || recordingFinalized || audioFos == null) return;
 
         recordingFinalized = true;
@@ -263,7 +286,10 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
                 .get()
                 .addOnSuccessListener(ideaDoc -> {
 
-                    if (!ideaDoc.exists()) return;
+                    if (!ideaDoc.exists()) {
+                        cleanupAndFinish();
+                        return;
+                    }
 
                     String ideaTitle = ideaDoc.getString("title");
                     String ideaDescription = ideaDoc.getString("description");
@@ -318,9 +344,10 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
 
                                 } catch (Exception e) {
                                     Log.e(TAG, "Metadata creation failed", e);
+                                    cleanupAndFinish();
                                 }
-                            });
-                });
+                            }).addOnFailureListener(e -> cleanupAndFinish());
+                }).addOnFailureListener(e -> cleanupAndFinish());
     }
 
 
@@ -373,13 +400,14 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
                 public void onJoinChannelSuccess(String channel, int uid, int elapsed) {
                     Log.d(TAG, "Joined channel: " + channel + ", agoraUid=" + uid);
 
+                    if (engine == null || isCallEnding) return;
                     engine.setEnableSpeakerphone(true);
                     Log.d(TAG, "Speakerphone enabled");
 
 
 
                     TextView txtTimer = findViewById(R.id.txtCallTimer);
-                    runOnUiThread(() -> startCallTimer(txtTimer));
+                    runOnUiThread(() -> { if (!isCallEnding) startCallTimer(txtTimer); });
 
 
                     callStarted = true;
@@ -432,17 +460,8 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
                     }
 
 
-                    if (!isRecording || audioFos == null) return true;
-
                     try {
-
-                        ByteBuffer readOnly = buffer.asReadOnlyBuffer();
-                        byte[] data = new byte[readOnly.remaining()];
-                        readOnly.get(data);
-
-                        audioFos.write(data);
-                        totalPcmBytes += data.length;
-
+                        writeFrame(buffer);
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to write mixed audio", e);
                     }
@@ -540,20 +559,10 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
 
                     if (error != null) return;
 
-                    // Ignore early snapshot
-                    if (!hasJoinedAgora) {
-                        Log.d(TAG, "Ignoring callEnd listener (not joined Agora yet)");
-                        return;
-                    }
-
-                    if (!callListenerInitialized) {
-                        callListenerInitialized = true;
-                        return; // ignore first snapshot
-                    }
-
+                    if (snapshot == null || snapshot.getMetadata().isFromCache()) return;
 
                     // 🔥 ONLY react when call is actually deleted
-                    if (snapshot == null || !snapshot.exists()) {
+                    if (!snapshot.exists()) {
 
                         if (isCallEnding) return;
                         isCallEnding = true;
@@ -586,6 +595,10 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
         // Stop recording safely (idempotent)
         stopMixedAudioRecording();
 
+        if (mixedAudioFile == null || totalPcmBytes < 192000) {
+            cleanupAndFinish();
+            return;
+        }
         // Save metadata first, then upload, then cleanup
         saveRecordingMetadataWithParticipants(() -> {
 
@@ -593,16 +606,6 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
                     getExternalFilesDir(null),
                     mixedAudioFile.getName().replace(".wav", ".json")
             );
-
-            double durationSeconds = totalPcmBytes / (48000.0 * 2);
-
-            if (durationSeconds < 2.0) {
-                Log.w(TAG, "Recording too short (" + durationSeconds + "s), skipping upload");
-                cleanupAndFinish();
-                return;
-            }
-
-            Log.d(TAG, "Uploading recording, duration=" + durationSeconds + "s");
 
             // 🔥 END CALL FIRST (never wait for upload)
             cleanupAndFinish();
@@ -654,6 +657,9 @@ public class AgoraAudioCallActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        isCallEnding = true;
+        stopMixedAudioRecording();
+        timer.removeCallbacksAndMessages(null);
         super.onDestroy();
         // DO NOT stop recording here — already finalized safely
         if (engine != null) {

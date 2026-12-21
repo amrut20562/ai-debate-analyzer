@@ -6,24 +6,8 @@
     android:background="#FFFFFF">
 
     <!-- Status Bar -->
-    <LinearLayout
-        android:id="@+id/statusBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingVertical="12dp"
-        android:paddingHorizontal="16dp"
-        android:gravity="center_vertical">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="9:41"
-            android:textSize="14sp"
-            android:textColor="#1F2121"
-            android:layout_weight="1" />
-
-    </LinearLayout>
+    <View android:id="@+id/statusBar" android:layout_width="match_parent"
+        android:layout_height="8dp" />
 
     <!-- Progress Bar -->
     <View
@@ -33,7 +17,7 @@
         android:layout_below="@id/statusBar"
         android:layout_marginStart="16dp"
         android:layout_marginTop="8dp"
-        android:background="#7C3AED" />
+        android:background="@color/iris" />
 
     <!-- Header Container -->
     <LinearLayout
@@ -55,7 +39,7 @@
             android:padding="8dp"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Back button" />
+            android:contentDescription="@string/back" />
 
         <View
             android:layout_width="0dp"
@@ -67,9 +51,9 @@
             android:id="@+id/skipButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Skip"
+            android:text="@string/skip"
             android:textSize="16sp"
-            android:textColor="#626C71"
+            android:textColor="@color/muted"
             android:clickable="true"
             android:focusable="true" />
 
@@ -89,9 +73,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="your Location"
+            android:text="@string/choose_your_locations"
             android:textSize="32sp"
-            android:textColor="#1F2121"
+            android:textColor="@color/ink"
             android:textStyle="bold"
             android:layout_marginBottom="8dp" />
 
@@ -99,9 +83,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Select up to 3"
+            android:text="@string/location_limit"
             android:textSize="14sp"
-            android:textColor="#626C71"
+            android:textColor="@color/muted"
             android:layout_marginBottom="24dp" />
 
         <!-- Location List -->
@@ -131,9 +115,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Karad"
+                        android:text="@string/karad"
                         android:textSize="16sp"
-                        android:textColor="#1F2121" />
+                        android:textColor="@color/ink" />
 
                     <ImageView
                         android:id="@+id/checkKarad"
@@ -141,7 +125,7 @@
                         android:layout_height="24dp"
                         android:src="@drawable/ic_checkmark"
                         android:visibility="visible"
-                        android:contentDescription="Selected" />
+                        android:contentDescription="@string/selected" />
 
                 </LinearLayout>
 
@@ -149,7 +133,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#E5E5E5"
+                    android:background="@color/rule"
                     android:layout_marginHorizontal="16dp" />
 
                 <!-- Satara -->
@@ -168,9 +152,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Satara"
+                        android:text="@string/satara"
                         android:textSize="16sp"
-                        android:textColor="#1F2121" />
+                        android:textColor="@color/ink" />
 
                     <ImageView
                         android:id="@+id/checkSatara"
@@ -178,7 +162,7 @@
                         android:layout_height="24dp"
                         android:src="@drawable/ic_checkmark"
                         android:visibility="invisible"
-                        android:contentDescription="Selected" />
+                        android:contentDescription="@string/selected" />
 
                 </LinearLayout>
 
@@ -186,7 +170,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#E5E5E5"
+                    android:background="@color/rule"
                     android:layout_marginHorizontal="16dp" />
 
                 <!-- Pune -->
@@ -205,9 +189,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Pune"
+                        android:text="@string/pune"
                         android:textSize="16sp"
-                        android:textColor="#1F2121" />
+                        android:textColor="@color/ink" />
 
                     <ImageView
                         android:id="@+id/checkPune"
@@ -215,7 +199,7 @@
                         android:layout_height="24dp"
                         android:src="@drawable/ic_checkmark"
                         android:visibility="invisible"
-                        android:contentDescription="Selected" />
+                        android:contentDescription="@string/selected" />
 
                 </LinearLayout>
 
@@ -223,7 +207,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#E5E5E5"
+                    android:background="@color/rule"
                     android:layout_marginHorizontal="16dp" />
 
                 <!-- Mumbai -->
@@ -242,9 +226,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Mumbai"
+                        android:text="@string/mumbai"
                         android:textSize="16sp"
-                        android:textColor="#1F2121" />
+                        android:textColor="@color/ink" />
 
                     <ImageView
                         android:id="@+id/checkMumbai"
@@ -252,7 +236,7 @@
                         android:layout_height="24dp"
                         android:src="@drawable/ic_checkmark"
                         android:visibility="invisible"
-                        android:contentDescription="Selected" />
+                        android:contentDescription="@string/selected" />
 
                 </LinearLayout>
 
@@ -260,7 +244,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#E5E5E5"
+                    android:background="@color/rule"
                     android:layout_marginHorizontal="16dp" />
 
                 <!-- Sangali -->
@@ -279,9 +263,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="sangali"
+                        android:text="@string/sangli"
                         android:textSize="16sp"
-                        android:textColor="#1F2121" />
+                        android:textColor="@color/ink" />
 
                     <ImageView
                         android:id="@+id/checkSangali"
@@ -289,7 +273,7 @@
                         android:layout_height="24dp"
                         android:src="@drawable/ic_checkmark"
                         android:visibility="invisible"
-                        android:contentDescription="Selected" />
+                        android:contentDescription="@string/selected" />
 
                 </LinearLayout>
 
@@ -297,7 +281,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#E5E5E5"
+                    android:background="@color/rule"
                     android:layout_marginHorizontal="16dp" />
 
                 <!-- Kolhapur -->
@@ -316,9 +300,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="kolhapur"
+                        android:text="@string/kolhapur"
                         android:textSize="16sp"
-                        android:textColor="#1F2121" />
+                        android:textColor="@color/ink" />
 
                     <ImageView
                         android:id="@+id/checkKolhapur"
@@ -326,7 +310,7 @@
                         android:layout_height="24dp"
                         android:src="@drawable/ic_checkmark"
                         android:visibility="invisible"
-                        android:contentDescription="Selected" />
+                        android:contentDescription="@string/selected" />
 
                 </LinearLayout>
 
@@ -357,9 +341,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Show my operation on my profile"
+            android:text="@string/show_my_location_on_my_profile"
             android:textSize="14sp"
-            android:textColor="#626C71"
+            android:textColor="@color/muted"
             android:layout_marginStart="8dp" />
 
     </LinearLayout>
@@ -372,7 +356,7 @@
         android:layout_alignParentBottom="true"
         android:layout_marginHorizontal="28dp"
         android:layout_marginBottom="32dp"
-        app:cardCornerRadius="28dp"
+        app:cardCornerRadius="15dp"
         app:cardElevation="2dp"
         android:clickable="true"
         android:focusable="true"
@@ -381,16 +365,16 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#7C3AED"
+            android:background="@color/iris"
             android:gravity="center"
             android:orientation="horizontal">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Next"
+                android:text="@string/next_step"
                 android:textSize="16sp"
-                android:textColor="#1F2121"
+                android:textColor="@color/ink"
                 android:textStyle="bold"
                 android:layout_marginEnd="8dp" />
 
@@ -398,7 +382,7 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:src="@drawable/ic_arrow_right"
-                android:contentDescription="Next arrow" />
+                android:contentDescription="@string/next_step" />
 
         </LinearLayout>
 

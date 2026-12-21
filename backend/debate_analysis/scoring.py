@@ -1,98 +1,51 @@
+import math
+
 from backend.debate_analysis.ai_judge import evaluate_debate
+
+METRICS = ("argument_quality", "logic", "relevance", "clarity", "persuasiveness")
+
 
 def safe_float(value, default=5.0):
     try:
-        if value is None:
-            return default
-        return float(value)
-    except:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
         return default
+    return min(10.0, max(0.0, number)) if math.isfinite(number) else default
+
 
 def score_speakers(features, transcript=None):
-    """
-    Compute final score per speaker using AI judge
-    """
+    """Only score speakers actually observed in the debate, in transcript order."""
+    response = evaluate_debate(transcript) if transcript and features else {}
+    result = response.copy() if isinstance(response, dict) else {}
+    reported = result.get("speakers")
+    reported = reported if isinstance(reported, dict) else {}
     scores = {}
+    metrics = {}
+    for speaker in features:
+        raw = reported.get(speaker)
+        raw = raw if isinstance(raw, dict) else {}
+        metrics[speaker] = {key: safe_float(raw.get(key)) for key in METRICS}
+        scores[speaker] = round(sum(metrics[speaker].values()) * 10 / len(METRICS), 2)
 
-    ai_result = None
-    if transcript:
-        ai_result = evaluate_debate(transcript)
-
-    # Initialize safe fallback if evaluate_debate failed or wasn't called
-    if not ai_result or not isinstance(ai_result, dict):
-        ai_result = {}
-
-    if "speakers" not in ai_result or not isinstance(ai_result.get("speakers"), dict):
-        ai_result["speakers"] = {}
-
-    ai_speakers = ai_result.get("speakers", {})
-
-    all_speakers = set(features.keys()) | set(ai_speakers.keys())
-
-    for speaker in all_speakers:
-        speaker_ai = ai_speakers.get(speaker, {})
-        
-        arg_qual = safe_float(speaker_ai.get("argument_quality"))
-        logic = safe_float(speaker_ai.get("logic"))
-        relevance = safe_float(speaker_ai.get("relevance"))
-        clarity = safe_float(speaker_ai.get("clarity"))
-        persuasiveness = safe_float(speaker_ai.get("persuasiveness"))
-        
-        #score =  safe_float(speaker_ai.get("argument_quality")) * 10
-        score = (
-            arg_qual +
-            logic +
-            relevance +
-            clarity +
-            persuasiveness
-        ) / 5 * 10
-
-        scores[speaker] = round(score, 2)
-        
-        # Ensure that if the speaker wasn't in ai_speakers, we add them with defaults
-        if speaker not in ai_speakers:
-            ai_result["speakers"][speaker] = {
-                "argument_quality": arg_qual,
-                "logic": logic,
-                "relevance": relevance,
-                "clarity": clarity,
-                "persuasiveness": persuasiveness
-            }
-
-
-    # 🔥 Safety: ensure at least one score exists
-    if not scores and ai_speakers:
-        for speaker in ai_speakers.keys():
-            scores[speaker] = 5.0
-    return scores, ai_result
+    result["speakers"] = metrics
+    if not any(
+        isinstance(reported.get(speaker), dict)
+        and any(key in reported[speaker] for key in METRICS)
+        for speaker in features
+    ):
+        result["unavailable"] = True
+        result["judge_verdict"] = "AI evaluation unavailable"
+        result["winner_reason"] = "AI evaluation unavailable"
+        result["key_moments"] = ["No valid judge scores. Fallback scores applied."] if features else []
+    result["winner"] = decide_winner(scores, result)
+    return scores, result
 
 
 def decide_winner(scores, ai_result=None):
-
     if ai_result:
-        ai_winner = ai_result.get("winner")
-
-        # ✅ Ensure AI winner is valid speaker
-        if ai_winner and ai_winner in scores:
-            return ai_winner
-
-        # 🔥 fallback 1: highest argument_quality
-        ai_speakers = ai_result.get("speakers", {})
-
-        valid_speakers = {
-            s: v for s, v in ai_speakers.items() if s in scores
-        }
-
-        if valid_speakers:
-            best = max(
-                valid_speakers.items(),
-                key=lambda x: (
-                    safe_float(x[1].get("argument_quality")) +
-                    safe_float(x[1].get("logic")) +
-                    safe_float(x[1].get("persuasiveness"))
-                )
-            )[0]
-            return best 
-
-    # 🔥 final fallback (never crash)
-    return max(scores, key=scores.get) if scores else None
+        if ai_result.get("unavailable"):
+            return None
+        winner = ai_result.get("winner")
+        if isinstance(winner, str) and winner in scores:
+            return winner
+    return max(scores, key=scores.get, default=None)

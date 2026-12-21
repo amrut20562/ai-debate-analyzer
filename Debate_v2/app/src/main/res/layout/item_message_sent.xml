@@ -13,7 +13,7 @@
         android:layout_marginStart="60dp"
         app:cardCornerRadius="16dp"
         app:cardElevation="1dp"
-        app:cardBackgroundColor="#7C3AED">
+        app:cardBackgroundColor="@color/iris">
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -25,7 +25,7 @@
                 android:id="@+id/messageText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Message text"
+
                 android:textSize="14sp"
                 android:textColor="#FFFFFF"
                 android:layout_marginBottom="4dp" />
@@ -36,9 +36,9 @@
                 android:id="@+id/messageTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="12:30 PM"
-                android:textSize="10sp"
-                android:textColor="#E5E5E5"
+
+                android:textSize="12sp"
+                android:textColor="@color/rule"
                 android:layout_gravity="end" />
 
         </LinearLayout>

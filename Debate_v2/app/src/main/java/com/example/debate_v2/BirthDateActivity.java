@@ -2,11 +2,9 @@ package com.example.debate_v2;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.EditText;
-import android.widget.ImageView;
+import android.widget.DatePicker;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.cardview.widget.CardView;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -17,9 +15,6 @@ import java.util.Collections;
 
 public class BirthDateActivity extends AppCompatActivity {
 
-    private EditText dayInput, monthInput, yearInput;
-    private CardView keyNext;
-    private ImageView backButton;
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
 
@@ -32,30 +27,13 @@ public class BirthDateActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
 
-        // Initialize views
-        dayInput = findViewById(R.id.dayInput);
-        monthInput = findViewById(R.id.monthInput);
-        yearInput = findViewById(R.id.yearInput);
-        keyNext = findViewById(R.id.keyNext);
-        backButton = findViewById(R.id.backButton);
-
-        // Next button click
-        keyNext.setOnClickListener(v -> {
-            String day = dayInput.getText().toString().trim();
-            String month = monthInput.getText().toString().trim();
-            String year = yearInput.getText().toString().trim();
-
-            if (day.isEmpty() || month.isEmpty() || year.isEmpty()) {
-                Toast.makeText(this, "Please enter complete date", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            String birthDate = day + "/" + month + "/" + year;
-            saveToFirestore(birthDate);
+        DatePicker date = findViewById(R.id.birthDate);
+        date.setMaxDate(System.currentTimeMillis());
+        findViewById(R.id.nextButton).setOnClickListener(v -> {
+            date.clearFocus();
+            saveToFirestore(date.getDayOfMonth() + "/" + (date.getMonth() + 1) + "/" + date.getYear());
         });
-
-        // Back button click
-        backButton.setOnClickListener(v -> finish());
+        findViewById(R.id.backButton).setOnClickListener(v -> finish());
     }
 
     private void saveToFirestore(String birthDate) {

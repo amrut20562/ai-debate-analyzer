@@ -10,7 +10,7 @@
         android:id="@+id/topAppBar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="#7C3AED"
+        android:background="@color/iris"
         android:title="Welcome!"
         android:titleTextColor="#FFFFFF"
         android:elevation="4dp"/>
@@ -48,8 +48,8 @@
                         android:layout_width="56dp"
                         android:layout_height="56dp"
                         android:src="@drawable/ic_profile_1"
-                        android:contentDescription="Profile Pic"
-                        android:background="#E5E5E5"
+                        android:contentDescription="@string/profile_pic"
+                        android:background="@color/rule"
                         android:scaleType="centerCrop"
                         android:layout_marginEnd="16dp"/>
 
@@ -63,18 +63,18 @@
                             android:id="@+id/userName"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Arghya"
+                            android:text=""
                             android:textSize="20sp"
                             android:textStyle="bold"
-                            android:textColor="#1F2121"/>
+                            android:textColor="@color/ink"/>
 
                         <TextView
                             android:id="@+id/userLocation"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Karad, Maharashtra"
+                            android:text=""
                             android:textSize="15sp"
-                            android:textColor="#626C71"/>
+                            android:textColor="@color/muted"/>
 
                     </LinearLayout>
 
@@ -85,9 +85,9 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Turn your ideas into rewards. Explore trending topics, join community debates, or post your own!"
+                android:text="@string/explore_open_debates_or_post_your_own"
                 android:textSize="16sp"
-                android:textColor="#1F2121"
+                android:textColor="@color/ink"
                 android:background="#FFFFFF"
                 android:padding="16dp"
                 android:gravity="center"
@@ -98,8 +98,8 @@
                 android:id="@+id/postIdeaButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Post New Idea"
-                android:backgroundTint="#7C3AED"
+                android:text="@string/post_title"
+                android:backgroundTint="@color/iris"
                 android:textColor="#FFFFFF"
                 android:layout_marginBottom="16dp"/>
 
@@ -107,9 +107,9 @@
                 android:id="@+id/exploreButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Explore Community"
+                android:text="@string/discover"
                 android:backgroundTint="#C4B5FD"
-                android:textColor="#1F2121"/>
+                android:textColor="@color/ink"/>
 
         </LinearLayout>
     </ScrollView>

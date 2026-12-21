@@ -6,25 +6,8 @@
     android:background="#8C8C8C">
 
     <!-- Status Bar -->
-    <LinearLayout
-        android:id="@+id/statusBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingVertical="12dp"
-        android:paddingHorizontal="16dp"
-        android:gravity="center_vertical"
-        android:layout_marginTop="16dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="9:41"
-            android:textSize="14sp"
-            android:textColor="#1F2121"
-            android:layout_weight="1" />
-
-    </LinearLayout>
+    <View android:id="@+id/statusBar" android:layout_width="match_parent"
+        android:layout_height="8dp" />
 
     <!-- Back Button -->
     <ImageView
@@ -38,7 +21,7 @@
         android:padding="8dp"
         android:clickable="true"
         android:focusable="true"
-        android:contentDescription="Back button" />
+        android:contentDescription="@string/back" />
 
     <!-- Main Question (partially visible behind dialog) -->
     <TextView
@@ -48,9 +31,9 @@
         android:layout_below="@id/backButton"
         android:layout_marginStart="16dp"
         android:layout_marginTop="24dp"
-        android:text="What's your"
+        android:text="@string/what_s_your"
         android:textSize="32sp"
-        android:textColor="#1F2121"
+        android:textColor="@color/ink"
         android:textStyle="bold" />
 
     <!-- Welcome Dialog Card -->
@@ -75,7 +58,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="👋"
+                android:text="@string/wave_hello"
                 android:textSize="48sp"
                 android:layout_marginBottom="16dp" />
 
@@ -84,9 +67,9 @@
                 android:id="@+id/welcomeText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Welcome!"
+                android:text="@string/label_welcome"
                 android:textSize="24sp"
-                android:textColor="#1F2121"
+                android:textColor="@color/ink"
                 android:textStyle="bold"
                 android:layout_marginBottom="12dp" />
 
@@ -94,9 +77,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="There's a lot to discover out there, but\nlet's get your profile set up first."
+                android:text="@string/there_s_a_lot_to_discover_out_there_bu"
                 android:textSize="14sp"
-                android:textColor="#626C71"
+                android:textColor="@color/muted"
                 android:gravity="center"
                 android:lineSpacingExtra="4dp"
                 android:layout_marginBottom="24dp" />
@@ -118,13 +101,13 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="#7C3AED"
+                    android:background="@color/iris"
                     android:gravity="center">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Let's go"
+                        android:text="@string/let_s_go"
                         android:textSize="16sp"
                         android:textColor="#FFFFFF"
                         android:textStyle="bold" />
@@ -138,9 +121,9 @@
                 android:id="@+id/editNameLink"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Edit name"
+                android:text="@string/label_edit_name"
                 android:textSize="14sp"
-                android:textColor="#626C71"
+                android:textColor="@color/muted"
                 android:clickable="true"
                 android:focusable="true" />
 
@@ -156,7 +139,7 @@
         android:layout_alignParentBottom="true"
         android:layout_marginHorizontal="28dp"
         android:layout_marginBottom="32dp"
-        app:cardCornerRadius="28dp"
+        app:cardCornerRadius="15dp"
         app:cardElevation="2dp"
         android:clickable="true"
         android:focusable="true"
@@ -165,14 +148,14 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#7C3AED"
+            android:background="@color/iris"
             android:gravity="center"
             android:orientation="horizontal">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Next"
+                android:text="@string/next_step"
                 android:textSize="16sp"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold"
@@ -182,7 +165,7 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:src="@drawable/ic_arrow_right"
-                android:contentDescription="Next arrow" />
+                android:contentDescription="@string/next_step" />
 
         </LinearLayout>
 

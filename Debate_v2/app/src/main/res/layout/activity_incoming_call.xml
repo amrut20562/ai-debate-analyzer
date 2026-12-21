@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#1F2121">
+    android:background="@color/ink">
 
     <!-- Caller Info -->
     <LinearLayout
@@ -25,7 +25,7 @@
             android:id="@+id/callerNameText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Caller Name is calling..."
+            android:text="@string/incoming_call"
             android:textSize="24sp"
             android:textColor="#FFFFFF"
             android:textStyle="bold"
@@ -34,9 +34,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Video Call"
+            android:text="@string/video_call"
             android:textSize="16sp"
-            android:textColor="#A7A9A9"
+            android:textColor="@color/mist"
             android:layout_marginTop="8dp" />
 
     </LinearLayout>
@@ -63,7 +63,7 @@
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground">
 
-            <ImageView
+            <ImageView android:contentDescription="@string/decline_call"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:layout_gravity="center"
@@ -85,7 +85,7 @@
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground">
 
-            <ImageView
+            <ImageView android:contentDescription="@string/accept_call"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:layout_gravity="center"

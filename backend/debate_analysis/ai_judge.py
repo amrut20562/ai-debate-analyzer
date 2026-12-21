@@ -1,16 +1,12 @@
 import json
 import urllib.request
-import urllib.error
+import logging
 import re
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "phi3:mini"
 
-def _safe_float(val, default=5.0):
-    try:
-        return float(val)
-    except:
-        return default
+
 def evaluate_debate(transcript):
     """
     Evaluates the debate using a local Ollama model.
@@ -93,8 +89,8 @@ Output format requirement:
             data=json.dumps(payload).encode("utf-8"),
             headers={"Content-Type": "application/json"}
         )
-        response = urllib.request.urlopen(req, timeout=15)
-        response_body = response.read().decode("utf-8")
+        with urllib.request.urlopen(req, timeout=90) as response:
+            response_body = response.read().decode("utf-8")
         result_json = json.loads(response_body)
         
         # Ollama returns the generated text in the 'response' field
@@ -107,48 +103,13 @@ Output format requirement:
         
         parsed_output = json.loads(generated_text)
 
-        # ✅ FIRST validate speakers exists
-        if "speakers" not in parsed_output:
-            raise ValueError("Missing 'speakers' in AI output")
-
-        speakers = parsed_output.get("speakers", {})
-
-        ai_winner = parsed_output.get("winner")
-
-        # ✅ Fix missing OR invalid winner
-        if not ai_winner or ai_winner not in speakers:
-            if speakers:
-                best = max(
-                    speakers.items(),
-                    key=lambda x: _safe_float(x[1].get("argument_quality"))
-                )[0]
-                parsed_output["winner"] = best
-            else:
-                parsed_output["winner"] = None
-
-        for speaker, data in parsed_output.get("speakers", {}).items():
-            for key in ["argument_quality", "logic", "relevance", "clarity", "persuasiveness"]:
-                val = data.get(key)
-
-                if val is None or val == "":
-                    data[key] = 5.0
-                else:
-                    try:
-                        num = _safe_float(val)
-                        data[key] = max(0.0, min(10.0, num))
-                    except:
-                        data[key] = 5.0
-        
-      
-            
+        if not isinstance(parsed_output.get("speakers"), dict):
+            raise ValueError("Missing speaker metrics")
         return parsed_output
-
-    except Exception as e:
-        import traceback
-        print("❌ AI Judge Error:")
-        traceback.print_exc()
-        print("⚠️ Using fallback AI scoring")
+    except (OSError, ValueError, AttributeError, TypeError) as exc:
+        logging.warning("AI evaluation unavailable (%s)", type(exc).__name__)
         return _get_fallback_result(speaker_lines.keys())
+
 
 def _get_fallback_result(speakers=None):
     if not speakers:
@@ -156,7 +117,8 @@ def _get_fallback_result(speakers=None):
     
     result = {
         "speakers": {},
-        "winner": next(iter(speakers)) if speakers else None,
+        "winner": None,
+        "unavailable": True,
         "winner_reason": "AI evaluation unavailable",
         "judge_verdict": "AI evaluation unavailable",
         "key_moments": ["AI evaluation failed. Fallback scores applied."]

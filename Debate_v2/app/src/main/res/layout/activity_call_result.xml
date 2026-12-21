@@ -1,84 +1,31 @@
-<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp"
-    android:background="#F5F6FA">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <!-- Winner Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_winner_card"
-            android:padding="16dp"
-            android:orientation="vertical">
-
-            <TextView
-                android:text="🏆 Winner"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="#555"
-                android:layout_height="match_parent"
-                android:layout_width="match_parent"/>
-
-            <TextView
-                android:id="@+id/txtWinner"
-                android:layout_marginTop="6dp"
-                android:text="Winner Name"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="#000"
-                android:layout_height="match_parent"
-                android:layout_width="match_parent"/>
+    >
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp" android:gravity="center_vertical">
+            <ImageView android:id="@+id/backButton" style="@style/IconButton"
+                android:src="@drawable/ic_back_arrow" android:contentDescription="@string/back"/>
+            <TextView style="@style/Section" android:text="@string/results" />
         </LinearLayout>
 
-        <!-- Summary -->
-        <TextView
-            android:layout_marginTop="16dp"
-            android:text="Summary"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#000"
-            android:layout_height="match_parent"
-            android:layout_width="match_parent"/>
-
-        <TextView
-            android:id="@+id/txtSummary"
-            android:layout_marginTop="6dp"
-            android:textColor="#444"
-            android:textSize="14sp"
-            android:lineSpacingExtra="4dp"
-            android:layout_height="match_parent"
-            android:layout_width="match_parent"/>
-
-        <TextView
-            android:id="@+id/txtTranscript"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:paddingTop="12dp"/>
-
-        <!-- Scoreboard -->
-        <TextView
-            android:layout_marginTop="20dp"
-            android:text="Scoreboard"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#000"
-            android:layout_height="match_parent"
-            android:layout_width="match_parent"/>
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerScoreboard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:nestedScrollingEnabled="false" />
-
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="22dp" android:background="@drawable/bg_winner_card">
+            <TextView style="@style/Body" android:textColor="@color/mint" android:textStyle="bold"
+                android:text="@string/winner" />
+            <TextView android:id="@+id/txtWinner" style="@style/Heading"
+                android:textColor="@color/white" android:text="@string/loading" android:layout_marginTop="4dp" />
+        </LinearLayout>
+        <TextView android:id="@+id/txtSummary" style="@style/Body"
+            android:textIsSelectable="true" android:layout_marginTop="20dp" />
+        <TextView style="@style/Section" android:text="@string/scoreboard" android:layout_marginTop="20dp" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerScoreboard"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" />
+        <TextView style="@style/Body" android:text="@string/speech_note" android:textSize="13sp" />
+        <TextView android:id="@+id/txtTranscript" style="@style/Body" android:layout_marginTop="20dp"
+            android:textIsSelectable="true" />
     </LinearLayout>
 </ScrollView>

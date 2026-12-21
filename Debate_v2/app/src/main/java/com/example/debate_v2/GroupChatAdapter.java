@@ -27,13 +27,33 @@ public class GroupChatAdapter extends RecyclerView.Adapter<GroupChatAdapter.Chat
         this.currentUid = currentUid;
     }
 
-    public void addMessage(String message, String username, String uid, long timestamp) {
-        messages.add(new MessageModel(message, username, uid, timestamp));
-        notifyDataSetChanged();
+    private final SimpleDateFormat timeFormat = new SimpleDateFormat("h:mm a", Locale.getDefault());
+
+    void reset() {
+        int previous = messages.size();
+        messages.clear();
+        if (previous > 0) notifyItemRangeRemoved(0, previous);
     }
 
-    public void clearMessages() {
-        messages.clear();
+    void apply(com.google.firebase.firestore.DocumentChange change) {
+        int oldIndex = change.getOldIndex();
+        int newIndex = change.getNewIndex();
+        if (oldIndex >= 0 && oldIndex != newIndex) {
+            messages.remove(oldIndex);
+            notifyItemRemoved(oldIndex);
+        }
+        if (newIndex < 0) return;
+        com.google.firebase.firestore.DocumentSnapshot doc = change.getDocument();
+        Long time = doc.getLong("timestamp");
+        MessageModel model = new MessageModel(doc.getString("message"), doc.getString("username"),
+                doc.getString("firebaseUid"), time == null ? 0 : time);
+        if (oldIndex == newIndex) {
+            messages.set(newIndex, model);
+            notifyItemChanged(newIndex);
+        } else {
+            messages.add(newIndex, model);
+            notifyItemInserted(newIndex);
+        }
     }
 
     @NonNull
@@ -50,13 +70,9 @@ public class GroupChatAdapter extends RecyclerView.Adapter<GroupChatAdapter.Chat
 
         holder.message.setText(model.message);
         holder.username.setText(model.username);
-        holder.username.setVisibility(View.VISIBLE);  // FORCE VISIBLE
+        holder.time.setText(timeFormat.format(new Date(model.timestamp)));
 
-
-        SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a", Locale.getDefault());
-        holder.time.setText(sdf.format(new Date(model.timestamp)));
-
-        if (model.uid.equals(currentUid)) {
+        if (currentUid.equals(model.uid)) {
             holder.container.setBackgroundResource(R.drawable.bg_chat_me);
             holder.parent.setGravity(android.view.Gravity.END);
         } else {

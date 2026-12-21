@@ -18,14 +18,14 @@
             android:background="@drawable/profile_header_gradient"
             android:padding="16dp">
 
-            <ImageView
+            <ImageView android:contentDescription="@string/back"
                 android:id="@+id/backButton"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:src="@drawable/ic_back_arrow"
                 app:tint="#FFFFFF" />
 
-            <ImageView
+            <ImageView android:contentDescription="@string/edit_profile"
                 android:id="@+id/editButton"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
@@ -47,7 +47,7 @@
                 android:layout_height="120dp"
                 android:src="@drawable/ic_profile_1"/>
 
-            <ImageView
+            <ImageView android:contentDescription="@string/change_photo"
                 android:id="@+id/changeAvatarButton"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
@@ -71,7 +71,7 @@
                 android:padding="20dp">
 
                 <!-- NAME -->
-                <TextView android:text="Name"
+                <TextView android:text="@string/name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
                 <TextView
@@ -80,25 +80,25 @@
                     android:layout_height="wrap_content"/>
 
                 <EditText
-                    android:id="@+id/profileNameEdit"
+                    android:id="@+id/profileNameEdit" android:inputType="textPersonName" android:autofillHints="name" android:hint="@string/display_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:visibility="gone"/>
 
                 <!-- EMAIL -->
-                <TextView android:text="Email"
+                <TextView android:text="@string/label_email"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
                 <TextView android:id="@+id/profileEmail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
-                <EditText android:id="@+id/profileEmailEdit"
+                <EditText android:id="@+id/profileEmailEdit" android:inputType="textEmailAddress" android:autofillHints="emailAddress" android:hint="@string/email"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:visibility="gone"/>
 
                 <!-- USERNAME -->
-                <TextView android:text="Username"
+                <TextView android:text="@string/username"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
                 <TextView android:id="@+id/profileUsername"
@@ -106,19 +106,19 @@
                     android:layout_height="wrap_content"/>
 
                 <!-- BIRTH -->
-                <TextView android:text="Birth Date"
+                <TextView android:text="@string/date_of_birth"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
                 <TextView android:id="@+id/profileBirthDate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
-                <EditText android:id="@+id/profileBirthDateEdit"
+                <EditText android:id="@+id/profileBirthDateEdit" android:inputType="date" android:importantForAutofill="no" android:hint="@string/date_format"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:visibility="gone"/>
 
                 <!-- GENDER -->
-                <TextView android:text="Gender"
+                <TextView android:text="@string/gender"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
                 <TextView android:id="@+id/profileGender"
@@ -142,7 +142,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:padding="12dp"
-                            android:text="Woman"/>
+                            android:text="@string/woman"/>
 
 
                         <RelativeLayout
@@ -153,9 +153,9 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Woman"/>
+                                android:text="@string/woman"/>
 
-                            <ImageView
+                            <ImageView android:contentDescription="@null"
                                 android:id="@+id/womanCheck"
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
@@ -175,7 +175,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:padding="12dp"
-                            android:text="Man"/>
+                            android:text="@string/man"/>
                         <RelativeLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -184,9 +184,9 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Man"/>
+                                android:text="@string/man"/>
 
-                            <ImageView
+                            <ImageView android:contentDescription="@null"
                                 android:id="@+id/manCheck"
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
@@ -205,7 +205,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:padding="12dp"
-                            android:text="Others"/>
+                            android:text="@string/others"/>
                         <RelativeLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -214,9 +214,9 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Others"/>
+                                android:text="@string/others"/>
 
-                            <ImageView
+                            <ImageView android:contentDescription="@null"
                                 android:id="@+id/othersCheck"
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
@@ -229,7 +229,7 @@
                 </LinearLayout>
 
                 <!-- INTEREST -->
-                <TextView android:text="Interest"
+                <TextView android:text="@string/interest"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
                 <TextView android:id="@+id/profileInterest"
@@ -253,7 +253,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:padding="12dp"
-                            android:text="Grab information"/>
+                            android:text="@string/grab_information"/>
                         <RelativeLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -262,9 +262,9 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Grab information"/>
+                                android:text="@string/grab_information"/>
 
-                            <ImageView
+                            <ImageView android:contentDescription="@null"
                                 android:id="@+id/grabInfoCheck"
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
@@ -283,7 +283,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:padding="12dp"
-                            android:text="Earning"/>
+                            android:text="@string/earning"/>
                         <RelativeLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -292,9 +292,9 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Earning"/>
+                                android:text="@string/earning"/>
 
-                            <ImageView
+                            <ImageView android:contentDescription="@null"
                                 android:id="@+id/earningCheck"
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
@@ -306,7 +306,7 @@
                 </LinearLayout>
 
                 <!-- LOCATIONS -->
-                <TextView android:text="Locations"
+                <TextView android:text="@string/locations"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
                 <TextView android:id="@+id/profileLocations"
@@ -321,17 +321,17 @@
                     android:visibility="gone">
 
                     <CheckBox android:id="@+id/checkSatara" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:text="Satara"/>
+                        android:layout_height="wrap_content" android:text="@string/satara"/>
                     <CheckBox android:id="@+id/checkKarad" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:text="Karad"/>
+                        android:layout_height="wrap_content" android:text="@string/karad"/>
                     <CheckBox android:id="@+id/checkKolhapur" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:text="Kolhapur"/>
+                        android:layout_height="wrap_content" android:text="@string/kolhapur"/>
                     <CheckBox android:id="@+id/checkSangli" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:text="Sangli"/>
+                        android:layout_height="wrap_content" android:text="@string/sangli"/>
                     <CheckBox android:id="@+id/checkPune" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:text="Pune"/>
+                        android:layout_height="wrap_content" android:text="@string/pune"/>
                     <CheckBox android:id="@+id/checkMumbai" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:text="Mumbai"/>
+                        android:layout_height="wrap_content" android:text="@string/mumbai"/>
 
                 </LinearLayout>
 
@@ -351,7 +351,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                android:text="Save Changes"
+                android:text="@string/save_changes"
                 android:textColor="#FFFFFF"/>
         </androidx.cardview.widget.CardView>
 

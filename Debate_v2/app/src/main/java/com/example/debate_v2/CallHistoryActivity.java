@@ -37,17 +37,19 @@ public class CallHistoryActivity extends AppCompatActivity
         adapter = new CallHistoryAdapter(calls, this);
         recyclerView.setAdapter(adapter);
 
-        loadCalls();
+        findViewById(R.id.backButton).setOnClickListener(v -> finish());
+        if (ideaId != null) loadCalls();
     }
 
     private void loadCalls() {
+        android.widget.TextView status = findViewById(R.id.listStatus);
         FirebaseFirestore.getInstance()
                 .collection("ideas")
                 .document(ideaId)
                 .collection("groupCalls")
                 .document("history")
                 .collection("calls")          // ✅ MATCHES BACKEND
-                .orderBy("createdAt")
+                .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(snapshot -> {
                     Log.d(TAG, "Loaded calls = " + snapshot.size());
@@ -57,14 +59,18 @@ public class CallHistoryActivity extends AppCompatActivity
                         item.callId = doc.getId();
                         item.jobId = doc.getString("jobId");
                         item.winnerFirebaseUid = doc.getString("winnerFirebaseUid");
-                        if (doc.getTimestamp("createdAt") != null) {
-                            item.createdAt = doc.getTimestamp("createdAt").toDate().getTime();
+                        Object created = doc.get("createdAt");
+                        if (created instanceof com.google.firebase.Timestamp) {
+                            item.createdAt = ((com.google.firebase.Timestamp) created).toDate().getTime();
+                        } else if (created instanceof Number) {
+                            item.createdAt = ((Number) created).longValue();
                         }
-
                         calls.add(item);
                     }
-                    adapter.notifyDataSetChanged();
-                });
+                    if (calls.isEmpty()) status.setText(R.string.no_calls);
+                    else status.setVisibility(android.view.View.GONE);
+                    adapter.notifyItemRangeInserted(0, calls.size());
+                }).addOnFailureListener(e -> status.setText(R.string.result_failed));
     }
 
     @Override

@@ -14,10 +14,7 @@ public class AudioUploader {
 
     private static final String TAG = "AudioUploader";
 
-    // 🔴 CHANGE THIS to your Flask server
-    private static final String UPLOAD_URL = "http://YOUR_IP:8000/analyze/debate";
-
-
+    private static final String UPLOAD_URL = BuildConfig.DEBATE_API_URL + "/analyze/debate";
 
     // =====================================================
     // Public API (used by AgoraAudioCallActivity)

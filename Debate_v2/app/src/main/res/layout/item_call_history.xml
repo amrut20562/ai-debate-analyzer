@@ -10,16 +10,16 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp"
-        android:background="@drawable/bg_glass_card"
+        android:background="@drawable/paper"
         android:foreground="?android:attr/selectableItemBackground"
-        android:elevation="6dp">
+        android:focusable="true">
 
         <!-- Call Title -->
         <TextView
             android:id="@+id/txtCallTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Group Call"
+            android:text="@string/group_call"
             android:textSize="17sp"
             android:textStyle="bold"
             android:textColor="#1A1A1A" />
@@ -29,9 +29,9 @@
             android:id="@+id/txtWinner"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Winner: --"
+
             android:textSize="14sp"
-            android:textColor="#555555"
+            android:textColor="@color/iris"
             android:layout_marginTop="6dp" />
 
     </LinearLayout>

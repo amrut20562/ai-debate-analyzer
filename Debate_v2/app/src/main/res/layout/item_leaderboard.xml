@@ -3,8 +3,7 @@
     android:orientation="vertical"
     android:padding="16dp"
     android:layout_marginBottom="8dp"
-    android:background="#FFFFFF"
-    android:elevation="4dp"
+    android:background="@drawable/paper"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -12,14 +11,14 @@
         android:id="@+id/lbUsername"
         android:textSize="16sp"
         android:textStyle="bold"
-        android:textColor="#000000"
+        android:textColor="@color/ink"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"/>
 
     <TextView
         android:id="@+id/lbScore"
         android:textSize="14sp"
-        android:textColor="#555555"
+        android:textColor="@color/iris"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"/>
 

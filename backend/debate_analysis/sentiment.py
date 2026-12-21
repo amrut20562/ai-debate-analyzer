@@ -1,6 +1,4 @@
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
-import torch
-
+import logging
 MODEL_NAME = "distilbert-base-uncased-finetuned-sst-2-english"
 
 _tokenizer = None
@@ -8,14 +6,15 @@ _model = None
 
 
 def load_model():
+    from transformers import AutoTokenizer, AutoModelForSequenceClassification
     global _tokenizer, _model
 
     if _tokenizer is None:
-        print("🔄 Loading DistilBERT tokenizer...")
+        logging.info("Loading DistilBERT tokenizer...")
         _tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
 
     if _model is None:
-        print("🔄 Loading DistilBERT sentiment model...")
+        logging.info("Loading DistilBERT sentiment model...")
         _model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME)
         _model.eval()
 
@@ -24,6 +23,7 @@ def load_model():
 
 def analyze_sentiment(text):
 
+    import torch
     tokenizer, model = load_model()
 
     inputs = tokenizer(
@@ -34,7 +34,7 @@ def analyze_sentiment(text):
         max_length=128
     )
 
-    with torch.no_grad():
+    with torch.inference_mode():
         outputs = model(**inputs)
 
     logits = outputs.logits

@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="340dp" android:height="182dp"
+    android:viewportWidth="340" android:viewportHeight="182">
+    <!-- Two speakers, joined by the waveform of their conversation. -->
+    <path android:fillColor="#EFEDFF" android:pathData="M17,118Q20,47 88,31T202,31Q300,8 321,90Q334,150 298,170H46Q16,161 17,118"/>
+    <path android:fillColor="#DAD6FF" android:pathData="M43,169Q-4,94 67,67Q91,56 138,79L205,126Q252,144 310,82Q335,138 297,170Z"/>
+    <path android:fillColor="#FFC56A" android:pathData="M40,38q10,0 10,-12q0,12 10,12q-10,0 -10,12q0,-12 -10,-12 M290,125l5,8 9,3 -9,3 -5,8 -3,-8 -9,-3 9,-3z"/>
+    <path android:fillColor="#192041" android:pathData="M135,53Q131,26 161,24H192Q216,26 212,53Q210,74 189,74H182L171,84 169,74H158Q135,73 135,53"/>
+    <path android:strokeColor="#78E6CA" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M149,48v4M157,42v16M165,36v28M173,44v12M181,39v22M189,44v12M197,48v4"/>
+    <!-- Left speaker -->
+    <path android:fillColor="#242048" android:pathData="M75,112Q56,107 55,83Q31,67 55,51Q60,30 81,39Q95,42 92,58Q126,51 128,85L110,108Z"/>
+    <path android:fillColor="#FF996D" android:pathData="M93,87L121,74Q128,84 128,94L136,104Q137,107 129,108Q130,114 125,123Q124,127 111,126L108,143L78,132L85,107Q70,94 85,90Z"/>
+    <path android:fillColor="#C85B48" android:pathData="M111,126Q103,125 97,117Q100,128 110,134Z"/>
+    <path android:fillColor="#242048" android:pathData="M75,79Q95,47 122,66Q129,71 129,75Q121,82 110,82L105,99L97,100L82,112Z"/>
+    <path android:fillColor="#5241CF" android:pathData="M43,170Q41,139 75,131L79,123Q96,134 111,135L113,142Q131,151 136,170Z"/>
+    <path android:fillColor="#8271F2" android:pathData="M46,170Q52,141 69,143Q84,145 85,170Z"/>
+    <path android:strokeColor="#192041" android:strokeWidth="2.3" android:strokeLineCap="round" android:pathData="M116,92l5,-1M120,98v2M129,113q-5,1 -7,-2M85,107q4,15 23,8"/>
+    <path android:fillColor="#192041" android:pathData="M105,115a4,3 0,1 0,8 0a4,3 0,1 0,-8 0"/>
+    <path android:strokeColor="#78E6CA" android:strokeWidth="5" android:pathData="M78,91Q77,51 112,61"/>
+    <path android:fillColor="#78E6CA" android:pathData="M66,96a15,16 0,1 1,30 0a15,16 0,1 1,-30 0"/>
+    <path android:fillColor="#168977" android:pathData="M71,96a8,10 0,1 1,16 0a8,10 0,1 1,-16 0"/>
+    <!-- Right speaker -->
+    <path android:fillColor="#9B5141" android:pathData="M222,76Q214,82 215,96L207,105Q206,108 215,108Q214,127 225,127L232,127L231,142L262,131L254,99L247,71Z"/>
+    <path android:fillColor="#713539" android:pathData="M232,127Q239,126 244,119L231,138Z"/>
+    <path android:fillColor="#192041" android:pathData="M218,85Q199,80 210,67Q207,51 225,51Q232,36 247,45Q265,35 270,54Q289,55 283,72Q297,84 280,96Q281,108 258,117L248,99L241,99L236,80Q230,86 218,85"/>
+    <path android:fillColor="#9B5141" android:pathData="M238,99Q250,85 252,97Q251,109 239,109"/>
+    <path android:strokeColor="#192041" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M216,114q5,1 8,-2 M219,90h8M223,98v2 M212,98a9,8 0,1 1,18 0a9,8 0,1 1,-18 0M230,97l13,-2"/>
+    <path android:fillColor="#20BAA0" android:pathData="M205,170Q209,147 230,138L259,124Q294,129 300,170Z"/>
+    <path android:fillColor="#78E6CA" android:pathData="M231,138L225,151L260,141L277,147L263,121Z M260,170Q259,143 277,145Q291,146 297,170Z"/>
+    <path android:strokeColor="#5241CF" android:strokeWidth="3.5" android:strokeLineCap="round" android:pathData="M146,100l6,-4 M149,109h7 M146,118l6,4 M197,100l-6,-4 M194,109h-7 M197,118l-6,4"/>
+    <path android:fillColor="#5241CF" android:pathData="M287,35q9,0 9,-11q0,11 9,11q-9,0 -9,11q0,-11 -9,-11 M117,20a4,4 0,1 0,8 0a4,4 0,1 0,-8 0"/>
+    <path android:strokeColor="#192041" android:strokeLineCap="round" android:strokeWidth="3" android:pathData="M24,170H316"/>
+</vector>

@@ -1,0 +1,4 @@
+<resources>
+    <dimen name="auth_art">100dp</dimen>
+    <dimen name="auth_gap">5dp</dimen>
+</resources>

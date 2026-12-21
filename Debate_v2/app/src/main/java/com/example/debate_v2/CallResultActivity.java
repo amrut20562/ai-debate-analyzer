@@ -25,7 +25,6 @@ public class CallResultActivity extends AppCompatActivity {
     private String jobId;
     private String ideaId;
     private String callId;
-    private JSONObject cachedSummary;
     private Map<String, String> uidToName = new HashMap<>();
 
     private TextView txtWinner;
@@ -40,6 +39,7 @@ public class CallResultActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_call_result);
 
+        findViewById(R.id.backButton).setOnClickListener(v -> finish());
         txtWinner = findViewById(R.id.txtWinner);
         txtSummary = findViewById(R.id.txtSummary);
         txtTranscript = findViewById(R.id.txtTranscript);
@@ -77,8 +77,10 @@ public class CallResultActivity extends AppCompatActivity {
                 .get()
                 .addOnSuccessListener(doc -> {
 
-                    if (!doc.exists())
+                    if (!doc.exists()) {
+                        fallback();
                         return;
+                    }
 
                     String winnerUid = doc.getString("winnerFirebaseUid");
 
@@ -155,7 +157,7 @@ public class CallResultActivity extends AppCompatActivity {
 
                     updateUI(winnerUid, summary, items);
                 })
-                .addOnFailureListener(e -> Log.e("CallResult", "Firestore error", e));
+                .addOnFailureListener(e -> fallback());
     }
 
     // ---------------------------------------------------------
@@ -194,287 +196,41 @@ public class CallResultActivity extends AppCompatActivity {
 
     private void updateUI(String winnerUid, JSONObject summary, List<ScoreboardItem> scoreboardItems) {
 
-        if (winnerUid == null) {
-            txtWinner.setText("Winner: —");
-        } else {
-
-            FirebaseFirestore.getInstance()
-                    .collection("users")
-                    .document(winnerUid)
-                    .get()
-                    .addOnSuccessListener(doc -> {
-
-                        String name = doc.getString("name");
-
-                        txtWinner.setText("Winner: " + (name != null ? name : winnerUid));
-                    });
-        }
-
-        if (summary != null) {
-
-            try {
-
-                JSONObject metadata = summary.getJSONObject("metadata");
-
-                JSONObject rankings = summary.getJSONObject("speaker_rankings");
-
-                JSONObject sentiment = summary.getJSONObject("debate_sentiment_distribution");
-
-                int speakers = metadata.getInt("total_speakers");
-                int messages = metadata.getInt("total_segments");
-
-                double positive = sentiment.getDouble("positive_percent");
-                double negative = sentiment.getDouble("negative_percent");
-                double neutral = sentiment.getDouble("neutral_percent");
-
-                JSONObject speakerMap = summary.optJSONObject("speaker_mapping");
-
-                // Get speaker labels
-                String aggressiveSpeaker = rankings.getString("most_aggressive_speaker");
-                String constructiveSpeaker = rankings.getString("most_constructive_speaker");
-                String emotionalSpeaker = rankings.getString("most_emotional_speaker");
-
-                // Convert SPEAKER → Firebase UID
-                String aggressiveUid = aggressiveSpeaker;
-                String constructiveUid = constructiveSpeaker;
-                String emotionalUid = emotionalSpeaker;
-
-                if (speakerMap != null) {
-                    if (speakerMap.has(aggressiveSpeaker)) {
-                        aggressiveUid = speakerMap.getString(aggressiveSpeaker);
-                    }
-                    if (speakerMap.has(constructiveSpeaker)) {
-                        constructiveUid = speakerMap.getString(constructiveSpeaker);
-                    }
-                    if (speakerMap.has(emotionalSpeaker)) {
-                        emotionalUid = speakerMap.getString(emotionalSpeaker);
-                    }
-                }
-
-                cachedSummary = summary;
-
-            } catch (Exception e) {
-
-                Log.e("Transcript", "Parsing error", e);
-            }
-        }
-
-        scoreboardAdapter.setItems(scoreboardItems);
-
-        resolveDisplayNames(scoreboardItems);
-    }
-
-    // ---------------------------------------------------------
-    // Resolve Firebase UID → username
-    // ---------------------------------------------------------
-
-    private void resolveDisplayNames(List<ScoreboardItem> items) {
-
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
-
-        final int total = items.size();
-        final int[] loaded = { 0 };
-
-        for (ScoreboardItem item : items) {
-
-            db.collection("users")
-                    .document(item.firebaseUid)
-                    .get()
-                    .addOnSuccessListener(doc -> {
-
-                        String name = doc.getString("name");
-
-                        String finalName = (name != null) ? name : item.firebaseUid;
-
-                        item.displayName = finalName;
-
-                        // ✅ STORE IN MAP
-                        uidToName.put(item.firebaseUid, finalName);
-
-                        loaded[0]++;
-
-                        // ✅ WHEN ALL USERS LOADED → BUILD TRANSCRIPT
-                        if (loaded[0] == total) {
-                            buildFullUI();
+        scoreboardItems.sort((a, b) -> Double.compare(b.score, a.score));
+        Map<String, String> names = uidToName;
+        for (ScoreboardItem item : scoreboardItems) names.put(item.firebaseUid, item.firebaseUid);
+        if (winnerUid != null) names.put(winnerUid, winnerUid);
+        List<com.google.android.gms.tasks.Task<?>> pending = new ArrayList<>();
+        for (String uid : names.keySet()) {
+            if (uid.isEmpty() || uid.contains("/")) continue;
+            pending.add(FirebaseFirestore.getInstance().collection("users").document(uid).get()
+                    .continueWith(task -> {
+                        if (task.isSuccessful()) {
+                            String name = task.getResult().getString("name");
+                            if (name != null && !name.isEmpty()) names.put(uid, name);
                         }
-
-                        scoreboardAdapter.notifyDataSetChanged();
-                    })
-                    .addOnFailureListener(e -> {
-
-                        item.displayName = item.firebaseUid;
-
-                        loaded[0]++;
-
-                        if (loaded[0] == total) {
-                            buildFullUI();
-                        }
-
-                        scoreboardAdapter.notifyDataSetChanged();
-                    });
+                        return null;
+                    }));
         }
+        com.google.android.gms.tasks.Tasks.whenAllComplete(pending).addOnCompleteListener(task -> {
+            if (isDestroyed() || isFinishing()) return;
+            for (ScoreboardItem item : scoreboardItems) item.displayName = names.get(item.firebaseUid);
+            scoreboardAdapter.setItems(scoreboardItems);
+            txtWinner.setText(winnerUid == null ? getString(R.string.no_verdict) : names.get(winnerUid));
+            if (summary == null) {
+                txtSummary.setText(R.string.summary_missing);
+                return;
+            }
+            DebateReport report = new DebateReport(this, summary, names);
+            txtSummary.setText(report.overview());
+            txtTranscript.setText(report.transcript());
+        });
     }
 
-    private void buildFullUI() {
-
-        if (cachedSummary == null)
-            return;
-
-        try {
-
-            JSONObject summary = cachedSummary;
-
-            JSONObject metadata = summary.getJSONObject("metadata");
-            JSONObject rankings = summary.getJSONObject("speaker_rankings");
-            JSONObject sentiment = summary.getJSONObject("debate_sentiment_distribution");
-
-            JSONObject speakerMap = summary.optJSONObject("speaker_mapping");
-            JSONObject aiJudge = summary.optJSONObject("ai_judge");
-
-            String judgeVerdict = "";
-            String winnerReason = "";
-            String aiWinner = "";
-
-            if (aiJudge != null) {
-
-                judgeVerdict = aiJudge.optString("judge_verdict", "");
-                winnerReason = aiJudge.optString("winner_reason", "");
-                aiWinner = aiJudge.optString("winner", "");
-
-                // 🔥 Replace SPEAKER labels with real names
-                judgeVerdict = replaceSpeakerLabels(judgeVerdict, speakerMap);
-                winnerReason = replaceSpeakerLabels(winnerReason, speakerMap);
-            }
-            String aiWinnerName = resolveSpeaker(aiWinner, speakerMap);
-
-            JSONArray keyMomentsArray = aiJudge.optJSONArray("key_moments");
-            StringBuilder keyMomentsText = new StringBuilder();
-
-            if (keyMomentsArray != null) {
-                for (int i = 0; i < keyMomentsArray.length(); i++) {
-                    String moment = keyMomentsArray.optString(i);
-                    moment = replaceSpeakerLabels(moment, speakerMap);
-
-                    keyMomentsText.append("• ").append(moment).append("\n");
-                }
-            }
-
-            int speakers = metadata.getInt("total_speakers");
-            int messages = metadata.getInt("total_segments");
-
-            double positive = sentiment.getDouble("positive_percent");
-            double negative = sentiment.getDouble("negative_percent");
-            double neutral = sentiment.getDouble("neutral_percent");
-
-            // 🔥 MAP RANKINGS PROPERLY
-            String aggressive = resolveSpeaker(rankings.getString("most_aggressive_speaker"), speakerMap);
-            String constructive = resolveSpeaker(rankings.getString("most_constructive_speaker"), speakerMap);
-            String emotional = resolveSpeaker(rankings.getString("most_emotional_speaker"), speakerMap);
-
-            String formatted = "📊 Debate Statistics\n\n" +
-                    "Speakers: " + speakers + "\n" +
-                    "Messages: " + messages + "\n\n" +
-
-                    "🔥 Speaker Rankings\n\n" +
-                    "Most Aggressive: " + aggressive + "\n" +
-                    "Most Constructive: " + constructive + "\n" +
-                    "Most Emotional: " + emotional + "\n\n" +
-
-                    "🧠 Debate Sentiment\n\n" +
-                    "Positive: " + positive + "%\n" +
-                    "Negative: " + negative + "%\n" +
-                    "Neutral: " + neutral + "%\n\n" +
-
-                    "🤖 AI Judge\n\n" +
-                    "1. AI Winner: " + aiWinnerName + "\n\n" +
-                    "2. Reason:\n " + winnerReason + "\n\n" +
-                    "3. Verdict:\n" + judgeVerdict + "\n\n" +
-
-                    "🔥Key Moments:\n" + keyMomentsText.toString();
-
-            txtSummary.setText(formatted);
-
-            // ---------------- TRANSCRIPT ----------------
-
-            JSONArray transcript = summary.getJSONArray("conversation_with_sentiment");
-
-            StringBuilder transcriptText = new StringBuilder();
-
-            for (int i = 0; i < transcript.length(); i++) {
-
-                JSONObject seg = transcript.getJSONObject(i);
-
-                String speakerLabel = seg.getString("speaker");
-                String text = seg.getString("text");
-                String sentimentLabel = seg.getString("sentiment");
-
-                String name = resolveSpeaker(speakerLabel, speakerMap);
-
-                String sentimentTag = "[NEUTRAL]";
-                if ("Positive".equalsIgnoreCase(sentimentLabel)) {
-                    sentimentTag = "[POSITIVE]";
-                } else if ("Negative".equalsIgnoreCase(sentimentLabel)) {
-                    sentimentTag = "[NEGATIVE]";
-                }
-
-                transcriptText
-                        .append(name)
-                        .append(": ")
-                        .append(text)
-                        .append(" ")
-                        .append(sentimentTag)
-                        .append("\n\n");
-            }
-
-            txtTranscript.setText("🗣 Transcript\n\n" + transcriptText.toString());
-
-        } catch (Exception e) {
-            Log.e("UI", "Build failed", e);
-        }
+    private void fallback() {
+        if (jobId != null) fetchResultFromApi();
+        else txtWinner.setText(R.string.result_failed);
     }
-
-    private String resolveSpeaker(String speakerLabel, JSONObject speakerMap) {
-
-        String uid = speakerLabel;
-
-        if (speakerMap != null && speakerMap.has(speakerLabel)) {
-            try {
-                uid = speakerMap.getString(speakerLabel);
-            } catch (Exception ignored) {
-            }
-        }
-
-        return uidToName.getOrDefault(uid, uid);
-    }
-
-    private String replaceSpeakerLabels(String text, JSONObject speakerMap) {
-
-        if (text == null) return "";
-
-        try {
-            if (speakerMap != null) {
-
-                Iterator<String> keys = speakerMap.keys();
-
-                while (keys.hasNext()) {
-                    String speaker = keys.next(); // SPEAKER_00
-                    String uid = speakerMap.getString(speaker);
-
-                    String name = uidToName.getOrDefault(uid, uid);
-
-                    text = text.replace(speaker, name);
-                }
-            }
-        } catch (Exception e) {
-            Log.e("AI_MAP", "Mapping error", e);
-        }
-
-        return text;
-    }
-
-    // ---------------------------------------------------------
-    // API fallback
-    // ---------------------------------------------------------
 
     private void fetchResultFromApi() {
 
@@ -482,7 +238,7 @@ public class CallResultActivity extends AppCompatActivity {
 
             try {
 
-                String url = "http://192.168.1.8:8000/analyze/result/" + jobId;
+                String url = BuildConfig.DEBATE_API_URL + "/analyze/result/" + jobId;
 
                 String response = HttpUtils.get(url);
 
@@ -501,7 +257,7 @@ public class CallResultActivity extends AppCompatActivity {
 
                     JSONObject summary = result.getJSONObject("summary");
 
-                    String winnerUid = ui.optString("winnerFirebaseUid", null);
+                    String winnerUid = ui.isNull("winnerFirebaseUid") ? null : ui.optString("winnerFirebaseUid");
 
                     JSONArray scoreboardJson = ui.getJSONArray("scoreboard");
 
@@ -520,31 +276,16 @@ public class CallResultActivity extends AppCompatActivity {
                     }
 
                     runOnUiThread(() -> updateUI(winnerUid, summary, items));
+                } else {
+                    runOnUiThread(() -> txtWinner.setText(R.string.result_failed));
                 }
 
             } catch (Exception e) {
 
-                Log.e("CallResult", "API error", e);
+                runOnUiThread(() -> txtWinner.setText(R.string.result_failed));
             }
 
         }).start();
     }
 
-    // ---------------------------------------------------------
-    // Resolve speaker name
-    // ---------------------------------------------------------
-
-    private String resolveName(String uid) {
-
-        for (ScoreboardItem item : scoreboardAdapter.getItems()) {
-
-            if (uid.equals(item.firebaseUid)) {
-
-                if (item.displayName != null)
-                    return item.displayName;
-            }
-        }
-
-        return uid;
-    }
 }

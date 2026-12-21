@@ -67,7 +67,7 @@ public class LocationActivity extends AppCompatActivity {
         locationSatara.setOnClickListener(v -> toggleLocation("Satara", checkSatara));
         locationPune.setOnClickListener(v -> toggleLocation("Pune", checkPune));
         locationMumbai.setOnClickListener(v -> toggleLocation("Mumbai", checkMumbai));
-        locationSangali.setOnClickListener(v -> toggleLocation("Sangali", checkSangali));
+        locationSangali.setOnClickListener(v -> toggleLocation("Sangli", checkSangali));
         locationKolhapur.setOnClickListener(v -> toggleLocation("Kolhapur", checkKolhapur));
 
         // Next button click
@@ -94,6 +94,10 @@ public class LocationActivity extends AppCompatActivity {
             selectedLocations.remove(location);
             checkIcon.setVisibility(View.GONE);
         } else {
+            if (selectedLocations.size() >= 3) {
+                Toast.makeText(this, R.string.location_limit, Toast.LENGTH_SHORT).show();
+                return;
+            }
             selectedLocations.add(location);
             checkIcon.setVisibility(View.VISIBLE);
         }

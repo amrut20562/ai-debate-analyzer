@@ -28,7 +28,8 @@
                 android:padding="10dp"
                 android:background="@drawable/clay_circle_button"
                 android:src="@drawable/ic_back_arrow"
-                android:tint="#FFFFFF"
+                app:tint="@color/ink"
+                android:contentDescription="@string/back"
                 android:clickable="true"
                 android:focusable="true" />
 
@@ -36,7 +37,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
-                android:text="Post New Idea"
+                android:text="@string/post_title"
                 android:textSize="20sp"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold" />
@@ -49,7 +50,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
             app:cardCornerRadius="20dp"
-            app:cardElevation="8dp"
+            app:cardElevation="1dp"
        >
 
             <LinearLayout
@@ -61,14 +62,14 @@
                 <!-- Owner -->
                 <TextView
                     style="@style/profileLabel"
-                    android:text="Owner Name"
+                    android:text="@string/owner_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"/>
 
                 <EditText
-                    android:id="@+id/ownerNameInput"
+                    android:id="@+id/ownerNameInput" android:autofillHints="name"
                     style="@style/profileInput"
-                    android:hint="Enter your name"
+                    android:hint="@string/missing_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPersonName" />
@@ -76,46 +77,46 @@
                 <!-- Title -->
                 <TextView
                     style="@style/profileLabel"
-                    android:text="Idea Title"
+                    android:text="@string/idea_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"/>
 
                 <EditText
-                    android:id="@+id/ideaTitleInput"
+                    android:id="@+id/ideaTitleInput" android:importantForAutofill="no" android:inputType="textCapSentences"
                     style="@style/profileInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Enter idea title" />
+                    android:hint="@string/enter_idea_title" />
 
                 <!-- Description -->
                 <TextView
                     style="@style/profileLabel"
-                    android:text="Description"
+                    android:text="@string/description"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"/>
 
                 <EditText
-                    android:id="@+id/ideaDescriptionInput"
+                    android:id="@+id/ideaDescriptionInput" android:importantForAutofill="no"
                     style="@style/profileInput"
                     android:layout_height="120dp"
                     android:gravity="top"
                     android:layout_width="match_parent"
-                    android:hint="Describe your idea..."
+                    android:hint="@string/describe_your_idea"
                     android:inputType="textMultiLine" />
 
                 <!-- Budget -->
                 <TextView
                     style="@style/profileLabel"
-                    android:text="Budget (₹)"
+                    android:text="@string/label_budget"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"/>
 
                 <EditText
-                    android:id="@+id/budgetInput"
+                    android:id="@+id/budgetInput" android:importantForAutofill="no"
                     style="@style/profileInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Enter budget amount"
+                    android:hint="@string/enter_budget_amount"
                     android:inputType="numberDecimal" />
 
                 <!-- Category -->
@@ -123,7 +124,7 @@
                     style="@style/profileLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Category" />
+                    android:text="@string/category" />
 
                 <Spinner
                     android:id="@+id/categorySpinner"
@@ -133,23 +134,24 @@
                     android:padding="12dp"
                     android:layout_marginBottom="20dp" />
 
-                <!-- 🗺️ MAP SECTION -->
+
                 <TextView
                     style="@style/profileLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Select Location on Map" />
+                    android:id="@+id/mapLabel"
+                    android:text="@string/select_location" />
 
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="220dp"
+                    android:id="@+id/mapCard"
                     android:layout_marginBottom="10dp"
                     app:cardCornerRadius="18dp"
-                    app:cardElevation="10dp">
+                    app:cardElevation="1dp">
 
-                    <fragment
+                    <androidx.fragment.app.FragmentContainerView
                         android:id="@+id/mapFragment"
-                        android:name="com.google.android.gms.maps.SupportMapFragment"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent" />
 
@@ -159,7 +161,7 @@
                     android:id="@+id/selectedLocationText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Tap on map to select location"
+                    android:text="@string/tap_on_map_to_select_location"
                     android:textSize="12sp"
                     android:textColor="#8A8F98"
                     android:gravity="center"
@@ -176,8 +178,8 @@
             android:layout_height="60dp"
             android:layout_marginHorizontal="24dp"
             android:layout_marginBottom="24dp"
-            app:cardCornerRadius="30dp"
-            app:cardElevation="12dp"
+            app:cardCornerRadius="15dp"
+            app:cardElevation="1dp"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackgroundBorderless">
@@ -185,12 +187,12 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:text="Proceed to Payment"
+                android:text="@string/review_demo_payment"
                 android:textSize="16sp"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold"
                 android:gravity="center"
-                android:background="@drawable/button_glow" />
+                android:background="@color/iris" />
 
         </androidx.cardview.widget.CardView>
 

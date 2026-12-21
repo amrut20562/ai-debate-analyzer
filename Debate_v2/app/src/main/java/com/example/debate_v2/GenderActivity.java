@@ -84,30 +84,30 @@ public class GenderActivity extends AppCompatActivity {
         TextView textView = findTextViewRecursive(card);
         if (textView != null) {
             textView.setBackgroundColor(Color.WHITE);
-            textView.setTextColor(Color.parseColor("#1F2121"));
+            textView.setTextColor(getColor(R.color.ink));
         }
     }
 
     private void highlightCard(CardView card) {
         // Set card background to purple
-        card.setCardBackgroundColor(Color.parseColor("#A020F0"));
+        card.setCardBackgroundColor(getColor(R.color.iris));
 
         // Find TextView and set its background and text color
         TextView textView = findTextViewRecursive(card);
         if (textView != null) {
-            textView.setBackgroundColor(Color.parseColor("#A020F0"));
+            textView.setBackgroundColor(getColor(R.color.iris));
             textView.setTextColor(Color.WHITE);
         }
     }
 
     private void enableNextButton() {
         // Set next button background to purple
-        nextButton.setCardBackgroundColor(Color.parseColor("#A020F0"));
+        nextButton.setCardBackgroundColor(getColor(R.color.iris));
 
         // Find the LinearLayout inside and set its background
         View child = nextButton.getChildAt(0);
         if (child != null) {
-            child.setBackgroundColor(Color.parseColor("#A020F0"));
+            child.setBackgroundColor(getColor(R.color.iris));
         }
 
         // Find all TextViews and ImageViews and set their colors

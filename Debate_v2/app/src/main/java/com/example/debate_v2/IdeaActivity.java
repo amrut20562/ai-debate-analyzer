@@ -106,106 +106,11 @@ public class IdeaActivity extends AppCompatActivity {
         });
 
 
-        // ✅ ONLY responsibility of call button now
-        groupCallButton.setOnClickListener(v ->checkOrCreateGroupCall());
-
+        groupCallButton.setOnClickListener(v -> startActivity(new Intent(this, CallLobbyActivity.class)
+                .putExtra("IDEA_ID", ideaId).putExtra("TITLE", title)));
         loadIdeaData();
         loadMembers();
     }
-
-    // =================================================
-    // Call Lobby Navigation
-    // =================================================
-    private void checkOrCreateGroupCall() {
-
-        DocumentReference callRef = db
-                .collection("ideas")
-                .document(ideaId)
-                .collection("groupCall")
-                .document("active");
-
-        db.runTransaction(transaction -> {
-
-            DocumentSnapshot snapshot = transaction.get(callRef);
-
-            boolean isInitiator;
-            String channelName;
-
-            if (!snapshot.exists() || Boolean.FALSE.equals(snapshot.getBoolean("isActive"))) {
-
-                clearOldParticipants();
-                // 👑 FIRST USER WINS
-                channelName = "idea_" + ideaId;
-
-                Map<String, Object> callData = new HashMap<>();
-                callData.put("channelName", channelName);
-                callData.put("initiatorUid", currentUserId);
-                callData.put("isActive", true);
-                callData.put("startedAt", System.currentTimeMillis());
-
-                transaction.set(callRef, callData);
-                isInitiator = true;
-
-            } else {
-                // 👥 Call already exists
-                channelName = snapshot.getString("channelName");
-                String initiatorUid = snapshot.getString("initiatorUid");
-                isInitiator = currentUserId.equals(initiatorUid);
-            }
-
-            // ✅ RETURN result (IMPORTANT)
-            Map<String, Object> result = new HashMap<>();
-            result.put("channelName", channelName);
-            result.put("isInitiator", isInitiator);
-            return result;
-
-        }).addOnSuccessListener(result -> {
-
-            String channelName = (String) result.get("channelName");
-            boolean isInitiator = (boolean) result.get("isInitiator");
-
-            Log.d("CALL_DEBUG", "Transaction result → isInitiator=" + isInitiator);
-
-            launchCallLobby(channelName, isInitiator);
-
-        }).addOnFailureListener(e -> {
-            Log.e("CALL_DEBUG", "Failed to create/join call", e);
-            Toast.makeText(this, "Failed to start call", Toast.LENGTH_SHORT).show();
-        });
-    }
-
-
-
-    private void launchCallLobby(String channelName, boolean isInitiator) {
-        Intent intent = new Intent(this, CallLobbyActivity.class);
-        intent.putExtra("IDEA_ID", ideaId);
-        intent.putExtra("CHANNEL_NAME", channelName);
-        intent.putExtra("IS_INITIATOR", isInitiator);
-        startActivity(intent);
-    }
-
-    private void clearOldParticipants() {
-        FirebaseFirestore.getInstance()
-                .collection("ideas")
-                .document(ideaId)
-                .collection("groupCall")
-                .document("active")
-                .collection("participants")
-                .get()
-                .addOnSuccessListener(snapshot -> {
-                    for (var doc : snapshot.getDocuments()) {
-                        doc.getReference().delete();
-                    }
-                    Log.d("CALL_DEBUG", "Old participants cleared");
-                });
-    }
-
-
-
-
-    // =================================================
-    // Firestore data
-    // =================================================
 
     private void loadIdeaData() {
         db.collection("ideas").document(ideaId)

@@ -58,6 +58,12 @@ public class IncomingCallActivity extends AppCompatActivity {
             callerNameText.setText("Incoming call...");
         }
 
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                declineCall();
+            }
+        });
         playRingtone();
         timeoutHandler.postDelayed(() -> declineCall(), 30000);
 
@@ -141,8 +147,4 @@ public class IncomingCallActivity extends AppCompatActivity {
         timeoutHandler.removeCallbacksAndMessages(null);
     }
 
-    @Override
-    public void onBackPressed() {
-        // Prevent back button - user must choose accept or decline
-    }
 }

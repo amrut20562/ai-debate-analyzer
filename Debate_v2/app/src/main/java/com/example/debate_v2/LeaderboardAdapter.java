@@ -36,7 +36,7 @@ public class LeaderboardAdapter
         LeaderboardModel model = list.get(position);
 
         holder.username.setText(model.getUsername());
-        holder.score.setText(String.format("%.2f", model.getScore()));
+        holder.score.setText(String.format(java.util.Locale.getDefault(), "%.1f / 100", model.getScore()));
 
         holder.progressBar.setProgress((int) model.getScore());
     }

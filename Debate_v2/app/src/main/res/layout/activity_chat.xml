@@ -10,7 +10,7 @@
         android:id="@+id/headerLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#7C3AED"
+        android:background="@color/iris"
         android:padding="16dp">
 
         <ImageView
@@ -23,14 +23,14 @@
             android:src="@drawable/ic_back_arrow"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Back" />
+            android:contentDescription="@string/back" />
 
         <TextView
             android:id="@+id/chatName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="Chat Name"
+
             android:textSize="20sp"
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
@@ -47,7 +47,7 @@
             android:clickable="true"
             android:focusable="true"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Video Call"
+            android:contentDescription="@string/video_call"
             app:tint="#FFFFFF" />
 
     </RelativeLayout>
@@ -74,11 +74,11 @@
         android:gravity="center_vertical">
 
         <EditText
-            android:id="@+id/messageInput"
+            android:id="@+id/messageInput" android:importantForAutofill="no"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Type a message..."
+            android:hint="@string/type_a_message"
             android:background="@android:color/white"
             android:padding="12dp"
             android:maxLines="4"
@@ -90,7 +90,7 @@
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
             app:cardCornerRadius="24dp"
-            app:cardBackgroundColor="#7C3AED"
+            app:cardBackgroundColor="@color/iris"
             app:cardElevation="2dp"
             android:clickable="true"
             android:focusable="true"
@@ -101,7 +101,7 @@
                 android:layout_height="24dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_send"
-                android:contentDescription="Send"
+                android:contentDescription="@string/label_send"
                 app:tint="#FFFFFF" />
 
         </androidx.cardview.widget.CardView>

@@ -6,26 +6,8 @@
     android:background="#FFFFFF">
 
     <!-- Status Bar -->
-    <LinearLayout
-        android:id="@+id/statusBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingVertical="12dp"
-        android:paddingHorizontal="16dp"
-        android:gravity="center_vertical">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="9:41"
-            android:textSize="14sp"
-            android:textColor="#1F2121"
-            android:layout_weight="1" />
-
-
-
-    </LinearLayout>
+    <View android:id="@+id/statusBar" android:layout_width="match_parent"
+        android:layout_height="8dp" />
 
     <!-- Progress Bar -->
     <View
@@ -35,7 +17,7 @@
         android:layout_below="@id/statusBar"
         android:layout_marginStart="16dp"
         android:layout_marginTop="8dp"
-        android:background="#7C3AED" />
+        android:background="@color/iris" />
 
     <!-- Back Button -->
     <ImageView
@@ -49,7 +31,7 @@
         android:padding="8dp"
         android:clickable="true"
         android:focusable="true"
-        android:contentDescription="Back button" />
+        android:contentDescription="@string/back" />
 
     <!-- Main Content -->
     <LinearLayout
@@ -65,9 +47,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="What's your gender?"
+            android:text="@string/what_s_your_gender"
             android:textSize="32sp"
-            android:textColor="#1F2121"
+            android:textColor="@color/ink"
             android:textStyle="bold"
             android:layout_marginBottom="32dp" />
 
@@ -77,7 +59,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginBottom="12dp"
-            app:cardCornerRadius="28dp"
+            app:cardCornerRadius="15dp"
             app:cardElevation="1dp"
             android:clickable="true"
             android:focusable="true"
@@ -86,9 +68,9 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:text="Woman"
+                android:text="@string/woman"
                 android:textSize="16sp"
-                android:textColor="#1F2121"
+                android:textColor="@color/ink"
                 android:gravity="center"
                 android:background="#FFFFFF" />
 
@@ -100,7 +82,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginBottom="12dp"
-            app:cardCornerRadius="28dp"
+            app:cardCornerRadius="15dp"
             app:cardElevation="1dp"
             android:clickable="true"
             android:focusable="true"
@@ -109,9 +91,9 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:text="Man"
+                android:text="@string/man"
                 android:textSize="16sp"
-                android:textColor="#1F2121"
+                android:textColor="@color/ink"
                 android:gravity="center"
                 android:background="#FFFFFF" />
 
@@ -121,7 +103,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginBottom="12dp"
-            app:cardCornerRadius="28dp"
+            app:cardCornerRadius="15dp"
             app:cardElevation="1dp"
             android:clickable="true"
             android:focusable="true"
@@ -130,9 +112,9 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:text="Other"
+                android:text="@string/other"
                 android:textSize="16sp"
-                android:textColor="#1F2121"
+                android:textColor="@color/ink"
                 android:gravity="center"
                 android:background="#FFFFFF" />
 
@@ -162,9 +144,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Show my gender on my profile"
+            android:text="@string/show_my_gender_on_my_profile"
             android:textSize="14sp"
-            android:textColor="#626C71"
+            android:textColor="@color/muted"
             android:layout_marginStart="8dp" />
 
     </LinearLayout>
@@ -177,7 +159,7 @@
         android:layout_alignParentBottom="true"
         android:layout_marginHorizontal="28dp"
         android:layout_marginBottom="32dp"
-        app:cardCornerRadius="28dp"
+        app:cardCornerRadius="15dp"
         app:cardElevation="2dp"
         android:clickable="true"
         android:focusable="true"
@@ -186,16 +168,16 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#E5E5E5"
+            android:background="@color/rule"
             android:gravity="center"
             android:orientation="horizontal">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Next"
+                android:text="@string/next_step"
                 android:textSize="16sp"
-                android:textColor="#1F2121"
+                android:textColor="@color/ink"
                 android:textStyle="bold"
                 android:layout_marginEnd="8dp" />
 
@@ -203,7 +185,7 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:src="@drawable/ic_arrow_right_gray"
-                android:contentDescription="Next arrow" />
+                android:contentDescription="@string/next_step" />
 
         </LinearLayout>
 

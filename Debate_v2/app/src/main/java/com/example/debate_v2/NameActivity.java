@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.ImageView;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.cardview.widget.CardView;
+import android.widget.Button;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -17,7 +17,7 @@ import java.util.Collections;
 public class NameActivity extends AppCompatActivity {
 
     private EditText nameInput;
-    private CardView nextButton;
+    private Button nextButton;
     private ImageView backButton;
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
